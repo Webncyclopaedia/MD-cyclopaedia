@@ -3,6 +3,13 @@
 
 # Firefox on iPhone: content jitters along with the toolbar
 
+| 🪪 Bug passport | |
+| :--- | :--- |
+| **Symptom** | First-screen content jitters in sync with the toolbar hide/show animation |
+| **Environment** | Firefox on iPhone (iOS WKWebView), one visible `100svh` hero |
+| **Root cause** | Firefox iOS resizes the whole WKWebView when its toolbar hides → `svh`/`vh` units are recomputed |
+| **Fix in one line** | Lock the hero height in `px` and ignore "toolbar-sized" `resize` events below a threshold |
+
 > A real-world case: Vite + React SPA, a dark landing page with an SVG hero at `100svh`. iPhone 11. The first screen is assembled from absolutely positioned elements inside a full-viewport-height hero. The symptom appears only in Firefox on iPhone; Safari on the same phone is perfectly clean, and desktop even more so.
 
 ## Symptom
