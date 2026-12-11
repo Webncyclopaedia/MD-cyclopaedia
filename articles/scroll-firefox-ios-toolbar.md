@@ -38,7 +38,25 @@ A single visible element whose size is tied to viewport units is enough. In our 
 }
 ```
 
-The chain: swipe → the toolbar starts hiding → the WKWebView is resized by ~60–120px → `100svh` is recomputed → the hero changes height → the absolutely positioned name, profile, and scroll hint shift → a visual jolt. `min-height: 100vh` on the sections below the fold changes at that moment too, but it goes unnoticed (only the document's total height changes) — which is why it's the first screen that "jumps".
+The chain, drawn as a map of where the jolt is born:
+
+```text
+swipe down
+    │
+    ▼
+Firefox iOS toolbar starts to hide
+    │
+    ▼
+WKWebView frame resized (~60–120px)   ← only here: the app UI resizes the page
+    │
+    ▼
+100svh recomputed  →  hero height changes
+    │
+    ▼
+absolutely positioned name / profile / scroll hint shift   ← the visible jolt
+```
+
+`min-height: 100vh` on the sections below the fold changes at that moment too, but it goes unnoticed (only the document's total height changes) — which is why it's the first screen that "jumps".
 
 ## 🧪 A false lead worth your time — so you don't waste your own
 
