@@ -20,7 +20,8 @@ When scrolling starts, the content of the first screen "jitters" — strictly in
 
 ## 💡 The key fact that explains everything
 
-**On iPhone, every browser is WebKit inside.** Apple requires third-party browsers to render through WKWebView; Firefox/Chrome have no "engine of their own" on iOS. So any bug here is a bug of the WebKit environment, not "broken Firefox".
+> [!IMPORTANT]
+> **On iPhone, every browser is WebKit inside.** Apple requires third-party browsers to render through WKWebView; Firefox/Chrome have no "engine of their own" on iOS. So any bug here is a bug of the WebKit environment, not "broken Firefox".
 
 The difference between the Safari app and Firefox on iOS lies in how toolbars are managed:
 
@@ -41,7 +42,10 @@ The chain: swipe → the toolbar starts hiding → the WKWebView is resized by ~
 
 ## 🧪 A false lead worth your time — so you don't waste your own
 
-The first hypothesis was `overflow-x`: we tried every variation of "overflow on html", "on body", `hidden` vs `clip` — and the symptom wouldn't go away. Overflow was not the culprit at all; the recomputation of viewport units was. The marker pointing to the real cause: the jolt correlates strictly with the toolbar showing/hiding, not with scrolling itself.
+> [!CAUTION]
+> The first hypothesis was `overflow-x`: we tried every variation of "overflow on html", "on body", `hidden` vs `clip` — and the symptom wouldn't go away. Overflow was not the culprit at all; the recomputation of viewport units was.
+
+The marker pointing to the real cause: the jolt correlates strictly with the toolbar showing/hiding, not with scrolling itself.
 
 ## 🩹 The fix
 
