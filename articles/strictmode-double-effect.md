@@ -12,7 +12,12 @@
 
 > **TL;DR:** React 18's StrictMode intentionally mounts → unmounts → remounts every component in development, so each effect's setup runs twice — by design, to expose effects that can't survive a real remount (Suspense, routes, error retries). Doubling in dev means the setup/cleanup pair isn't mirrored, and that leak will surface in production on every actual remount. Cure: fix the pair (unsubscribe with the same reference, clear timers, revert counters) — never delete StrictMode.
 
+<details>
+<summary>🧾 Case background (click to expand)</summary>
+
 > A real-world case: Vite + React 18 app. In development, every WebSocket connection and every analytics event arrives twice. Production is clean. Someone "fixed" it by removing `StrictMode` — and quietly deleted the guard that would have caught a real bug three months later.
+
+</details>
 
 ## 🐛 Symptom
 
