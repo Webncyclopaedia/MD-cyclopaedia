@@ -105,7 +105,10 @@ parseFloat("1,299");     // 1      → ×100 → 100 cents → €1.00
 
 Valid, positive, well-formed cents. Nothing downstream can tell them apart from a real €1.30 product — which is why the alert came from merchandising ("a competitor is undercutting us on 4,000 SKUs"), not from the ingestion job.
 
-And it compounded: the "cheapest offer" widget ranks by parsed price, so the broken rows became the **lowest price in every category** and the comparison page promoted them. Wrong money doesn't sit in a database, it gets sorted, ranked and recommended.
+And it compounded: the "cheapest offer" widget ranks by parsed price, so the broken rows became the **lowest price in every category** and the comparison page promoted them.
+
+> [!WARNING]
+> Wrong money doesn't sit in a database, it gets sorted, ranked and recommended.
 
 The new merchant's export simply trimmed trailing zeros — `1299.00` became `1299`, and their German shop sent `1.299`. A year of cents-heavy feeds had never touched that branch: *one separator, three digits, no decimals*.
 
@@ -156,11 +159,13 @@ ORDER BY 3 ASC;
 
 The new merchant's `median_ratio` was `0.0010`, to four decimals, across 4,000 rows. Everyone else's was `1.0000`. Cause confirmed, not guessed.
 
-The control experiment that settled it: re-run the same feed with the separator taken from the merchant's declared locale instead of from the string. Same rows, same numbers, zero outliers.
+> [!TIP]
+> The control experiment that settled it: re-run the same feed with the separator taken from the merchant's declared locale instead of from the string. Same rows, same numbers, zero outliers.
 
 ## 🩹 The fix
 
-The rule: **a price string is not a price. It is a claim about a number, in a convention that has to come from somewhere else.**
+> [!IMPORTANT]
+> The rule: **a price string is not a price. It is a claim about a number, in a convention that has to come from somewhere else.**
 
 ### 1. Move the ambiguity out of the parser and into the feed contract
 
