@@ -12,11 +12,11 @@
 
 > A real-world case: a React catalog reading URL params: `const featured = new URLSearchParams(location.search).get("featured")`. Toggling the filter appends `?featured=false` — and the filter switches on when the user switches it off.
 
-## Symptom
+## 🐛 Symptom
 
 Boolean settings from strings behave inverted or always-on: a query param, a `data-` attribute, a localStorage value or a JSON field that holds `"false"` turns the feature on. Disabling the filter does nothing; the only way to turn it off is to remove the parameter entirely.
 
-## When it appears
+## ⚙️ When it appears
 
 ```ts
 const featured = params.get("featured");   // "false" — a non-empty string
@@ -25,13 +25,13 @@ if (featured) { applyFilter(); }           // always true
 
 Also: `Boolean(localStorage.getItem("darkMode"))` — `"false"` is `true`. And `!!props.value` where value came from an attribute — attributes are strings.
 
-## The mechanics of the bug
+## 💡 The mechanics of the bug
 
 JavaScript has exactly six falsy values: `false, 0, "", null, undefined, NaN`. The string `"false"` is not one of them — it's a four-character non-empty string, as truthy as `"yes"`. There's no implicit conversion from string to boolean by content; string→boolean is "is it non-empty", full stop.
 
 The failure mode is pernicious because the check *works* when the param is absent (`null` is falsy) — so the happy path looks right, and only the "explicitly off" state misbehaves.
 
-## How we found it
+## 🔬 How we found it
 
 ```js
 Boolean("false");   // true
@@ -41,7 +41,7 @@ params.get("off") ? "on" : "off"; // "on" — for the string "false"
 
 Audit grep for the class: `if (` followed by `.get(`, `localStorage.getItem`, `dataset.` — every one of those returns a string.
 
-## The fix
+## 🩹 The fix
 
 Convert explicitly, and decide what counts as true:
 
@@ -56,7 +56,7 @@ Or map the accepted set explicitly (`"1", "yes", "true"`), and for tri-state sem
 
 ---
 
-## Takeaways (checklist)
+## ✅ Takeaways (checklist)
 
 1.  `"false"`, `"0"`, `" "` are all truthy — only `false, 0, "", null, undefined, NaN` are falsy.
 2.  Every query param, attribute and storage read yields a string; a boolean check on it is a bug waiting for the "explicitly off" state.
