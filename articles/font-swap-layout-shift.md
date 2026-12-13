@@ -12,11 +12,11 @@
 
 > A real-world case: a Vite + React marketing site with a custom display font loaded via `@font-face`. On first visit the page renders in the fallback font, then swaps to the brand font a second later — and the whole hero reflows: the headline wraps differently, buttons shift down, CLS metrics light up.
 
-## Symptom
+## 🐛 Symptom
 
 Flash of unstyled text (FOUT): the page paints with a fallback font, then re-renders with the webfont, shifting layout around every text block. Cumulative Layout Shift spikes exactly when the font finishes loading. Repeat visits are clean (cached font), which hides the bug from developers.
 
-## When it appears
+## ⚙️ When it appears
 
 ```css
 @font-face {
@@ -30,17 +30,17 @@ h1 { font-family: "BrandDisplay", Georgia, serif; }
 
 The fallback (Georgia) and the webfont have different metrics — the browser reserves space for the fallback's line boxes, then re-lays-out everything when the real font swaps in.
 
-## The mechanics of the bug
+## 💡 The mechanics of the bug
 
 Text renders immediately with the fallback while the webfont downloads (font-display's default behavior in most browsers is effectively "swap"). When the font arrives, every text box is re-measured: different ascent/descent/advance widths change line wrapping and element heights. The layout shift is proportional to how much text is already painted and how different the metrics are.
 
 The variables you control: **when** the swap happens (`font-display: swap | block | optional`), **how close** the fallback's metrics are to the webfont's (`size-adjust`, `ascent-override`, `ascent`/`descent` matched locally), and **whether** the font is preloaded so the swap happens before first paint.
 
-## How we found it
+## 🔬 How we found it
 
 DevTools → Performance with "Web Vitals" enabled: a layout shift record at the font-arrival timestamp; click it to see the shifted elements (the headline). Lighthouse's CLS breakdown names the font swap. Network throttling to "Slow 4G" makes the shift visible to the naked eye.
 
-## The fix
+## 🩹 The fix
 
 ```css
 @font-face {
@@ -63,7 +63,7 @@ Plus the delivery half:
 
 ---
 
-## Takeaways (checklist)
+## ✅ Takeaways (checklist)
 
 1.  FOUT is a layout-shift generator: the swap re-measures every painted text box.
 2.  `font-display: optional` trades "always webfont" for "never shift"; `swap` needs a metric-matched fallback to be safe.
