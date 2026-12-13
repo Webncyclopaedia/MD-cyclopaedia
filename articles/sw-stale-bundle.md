@@ -3,6 +3,13 @@
 
 # The deploy that didn't happen: service worker serving last week's bundle
 
+| 🪪 Bug passport | |
+| :--- | :--- |
+| **Symptom** | A subset of users keeps the old UI for days after a deploy; the "new version" toast is inconsistent; stuck clients sit on various old releases |
+| **Environment** | Any PWA with a precaching service worker (Workbox or hand-rolled) using cache-first for `index.html` |
+| **Root cause** | The old SW stays in control until every tab it controls closes (per spec); cache-first on the entry HTML keeps serving old markup referencing old hashed bundles |
+| **Fix in one line** | `skipWaiting` + `clients.claim()` + one `controllerchange` reload; network-first for `index.html`; user-initiated update banner |
+
 > A real-world case: Vite + React PWA with Workbox precaching. A new version ships, the banner "update available" never shows for some users, and they keep working in the old UI — creating data in a schema the new API no longer accepts. The `index.html` on the server is new; the users are running code from two deploys ago. And some of them stay there for days.
 
 ## Symptom
