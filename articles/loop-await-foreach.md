@@ -10,6 +10,8 @@
 | **Root cause** | `forEach` discards the callback's return value — the `await` suspends the callback, not the loop, so the promises are started but never awaited |
 | **Fix in one line** | Sequential when order/rate limits matter (`for…of` + `await`), concurrent with `Promise.all(rows.map(...))` when they don't |
 
+> **TL;DR:** `forEach` (like `map`/`filter`) discards the callback's return value, so an `async` callback inside it is *started*, not awaited — the code after the loop runs immediately while the saves trickle in later. Cure: wait for each row sequentially (`for…of` + `await`) when order or rate limits matter, or run them concurrently and wait with `Promise.all` — `Promise.allSettled` when per-row failure must not kill the batch.
+
 > A real-world case: a Vite + React importer. A function loops over uploaded rows and calls `await saveRow(row)` for each — inside `rows.forEach(async (row) => { await saveRow(row) })`. The "Import complete" toast fires before the first request finishes, half the rows save after the user navigates away, and the success counter shows a number that matches nothing.
 
 ## 🐛 Symptom
