@@ -32,10 +32,33 @@ Any input that submits on Enter, combined with any CJK input method. The bug is 
 
 ## 💡 The mechanics of the bug
 
-An IME inserts text through a **composition session**: `compositionstart` → interim `input` events with `isComposing = true` → `compositionend`. > [!IMPORTANT]
+An IME inserts text through a **composition session**: `compositionstart` → interim `input` events with `isComposing = true` → `compositionend`.
+
+> [!IMPORTANT]
 > While composing, physical Enter means "commit the candidate", not "submit the form" — but the raw `keydown` event still reports `key === "Enter"`.
 
 KeyboardEvent has `isComposing` for exactly this, and `keyCode === 229` is the legacy marker all browsers set for keys during composition. The naive handler ignores both, so the application's Enter and the IME's Enter collide: whichever runs first wins the race, and users lose either way — a half-word message, or a message that fights the candidate window.
+
+The map of the collision:
+
+```text
+user types "한국어" with the Korean IME
+    │
+    ▼
+compositionstart → isComposing = true (keyCode 229)
+    │
+    ▼
+interim text sits in the candidate window
+    │
+    ▼
+user presses Enter  →  TWO meanings race:
+    │
+    ├─ IME: commit the composition
+    └─ app handler: key === "Enter" → send(text)   ← fires mid-word
+    │
+    ▼
+message sent before the composition is final     ← the report
+```
 
 > [!WARNING]
 > `compositionend` fires *before* the final `keydown` in some engines and *after* it in others, so "just check a flag set in compositionend" breaks differently per browser. `isComposing` on the event itself is the only portable signal.
