@@ -19,7 +19,8 @@ When a user taps any text input field on the page, the virtual keyboard slides u
 
 ## 💡 The key fact that explains everything
 
-**On Android, Chrome resizes the visual viewport when the software keyboard appears.** While iOS pushes the entire page viewport upward without changing the layout height, Android Chrome modifies the actual height of the window. This causes elements relying on absolute or sticky positioning relative to the viewport boundary to immediately adapt to the new, truncated screen space.
+> [!IMPORTANT]
+> **On Android, Chrome resizes the visual viewport when the software keyboard appears.** While iOS pushes the entire page viewport upward without changing the layout height, Android Chrome modifies the actual height of the window. This causes elements relying on absolute or sticky positioning relative to the viewport boundary to immediately adapt to the new, truncated screen space.
 
 The difference in viewport behavior during keyboard invocation breaks down as follows:
 
@@ -41,7 +42,10 @@ The chain: tap input → virtual keyboard slides up → the browser window heigh
 
 ## 🧪 A false lead worth your time — so you don't waste your own
 
-The initial approach was trying to fix it with CSS padding adjustments and visualViewport API listeners to dynamically add bottom margins. We also experimented with changing the container to position: absolute inside a relative wrapper. None of these CSS-only overrides solved the issue; as long as the layout relied on the default window resizing behavior, the browser kept forcing the element upward. The definitive clue was that the layout only broke when the input field gained active focus.
+> [!CAUTION]
+> The initial approach was trying to fix it with CSS padding adjustments and visualViewport API listeners to dynamically add bottom margins. We also experimented with changing the container to position: absolute inside a relative wrapper. None of these CSS-only overrides solved the issue; as long as the layout relied on the default window resizing behavior, the browser kept forcing the element upward.
+
+The definitive clue was that the layout only broke when the input field gained active focus.
 
 ## 🩹 The fix
 
