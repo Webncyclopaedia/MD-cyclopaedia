@@ -42,7 +42,8 @@ The spec (since ES2015) defines property order precisely, and it is not insertio
 2.  then **string keys** in insertion order;
 3.  then **symbols** in insertion order.
 
-It's not a bug or an engine quirk — every engine does this, because integer keys must behave like array indices for the object-as-lookup-table fast path. So `"10"` sorts between `"2"` and `"intro"` no matter where the author wrote it.
+> [!IMPORTANT]
+> It's not a bug or an engine quirk — every engine does this, because integer keys must behave like array indices for the object-as-lookup-table fast path. So `"10"` sorts between `"2"` and `"intro"` no matter where the author wrote it.
 
 ## 🔬 How we found it
 
@@ -51,7 +52,8 @@ const o = { b: 1, "2": 2, a: 3, "1": 4 };
 Object.keys(o); // ["1", "2", "b", "a"] — numeric keys hoisted, numerically sorted
 ```
 
-The fingerprint is trivial: reorder the literal — the iteration order doesn't move.
+> [!TIP]
+> The fingerprint is trivial: reorder the object literal — the iteration order doesn't move.
 
 ## 🩹 The fix
 
