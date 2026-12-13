@@ -37,6 +37,26 @@ async function copyConfig() {
 
 `document.execCommand("copy")` is the legacy fallback: deprecated, but it works over http and accepts a `copy` event handler placing data on the clipboard. Between the three behaviors, a "simple copy button" has four different code paths in the wild.
 
+The map of the three failure modes:
+
+```text
+user clicks "Copy config"
+    │
+    ▼
+clipboard write requested
+    │
+    ├── secure context?
+    │     └─ http:// (not localhost) → navigator.clipboard is undefined   ← failure 1
+    │
+    ├── user activation still live?
+    │     └─ await / timer happened first → NotAllowedError               ← failure 2
+    │
+    └── Safari? → the gesture must be direct                              ← failure 3
+    │
+    ▼
+the button "does nothing"            ← the report
+```
+
 ## 🔬 How we found it
 
 ```js
