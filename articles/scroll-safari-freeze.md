@@ -12,11 +12,11 @@
 
 > A real-world case: Vite + React SPA, a dark landing page with an SVG hero at `100svh`, deployed on Vercel. Test device — iPhone 11. Everything worked perfectly on desktop — the problem showed up only on the phone, and only in Safari.
 
-## Symptom
+## 🐛 Symptom
 
 The page opens, the first screen renders, but swiping/scrolling does nothing — the document is pinned at scroll position zero. Chrome on the same phone scrolled fine. An important clue: going straight to `/project/:id` (a different component tree, the hack wasn't applied) — scrolling was alive. So the browser itself isn't to blame; it's what this particular page does to the document.
 
-## When it appears
+## ⚙️ When it appears
 
 The code contained this legacy hack:
 
@@ -42,7 +42,7 @@ The trigger combination:
 
 iOS Safari scrolls the document relative to the viewport with rubber-band logic, and when the root is a clipping box of fixed height, touch scrolling of the document is simply blocked. Chrome/Blink forgives this configuration; WebKit doesn't.
 
-## How we diagnosed it (a method worth reusing)
+## 🔬 How we diagnosed it (a method worth reusing)
 
 In the Safari console — three checks:
 
@@ -54,14 +54,14 @@ window.scrollTo(0, 2000); window.scrollY   // 0 with a live scrollHeight = scrol
 
 And the control experiment that closed the diagnosis: right on the live page, `document.body.style.height = ""` — scrolling instantly came back to life. The cause was confirmed, not guessed.
 
-## The fix
+## 🩹 The fix
 
 1.  **Remove the JS hack with `height: 100%`** entirely — it isn't needed: `min-height: 100vh` is already in the CSS, and `margin: 0` on body is set by any reset (Tailwind preflight).
 2.  Take `overflow-x` off the document root (`html`/`body`) altogether. Horizontal overflow, if there is any, gets clipped on content wrappers via `overflow-x: clip`: `clip` doesn't create a scroll container, so `position: sticky` and native document scrolling are unaffected (the `visible` + `clip` pair is allowed by the spec for exactly this reason).
 
 ---
 
-## Takeaways (checklist)
+## ✅ Takeaways (checklist)
 
 1.  `overflow-x: hidden` — in **one** place only, and never on `html`+`body` as a pair. Need horizontal clipping — use `overflow-x: clip` on a content wrapper.
 2.  Don't manage the height of `html`/`body` from JS. Hacks like "let's set height: 100% so something stretches" on the document root are a landmine for iOS WebKit.
