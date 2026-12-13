@@ -45,7 +45,8 @@ video.muted;   // false  ← the smoking gun
 video.playsInline; // false in Safari (the property mirrors the attribute)
 ```
 
-Test in Low Power Mode (Settings → Battery) — autoplay vanishes even for correct markup; that's the case that convinces stakeholders the fallback is needed.
+> [!TIP]
+> Test in Low Power Mode (Settings → Battery) — autoplay vanishes even for correct markup; that's the case that convinces stakeholders the fallback is needed.
 
 ## 🩹 The fix
 
