@@ -68,6 +68,31 @@ The trigger combination:
 2.  **`AutoSizer` renders a zero-sized measuring element** and reads `parentNode.getBoundingClientRect()`;
 3.  **`Table` needs explicit numeric `width` and `height`.** It has no intrinsic size, and it cannot infer one.
 
+The map of the silent zero:
+
+```text
+AutoSizer mounts
+    │
+    ▼
+renders a zero-sized measuring element → walks to parentNode
+    │
+    ▼
+parent = .page__body, flex: 1 in a column flex container
+    │
+    ▼
+does the container have a definite height?
+    │
+    ├─ yes → flex: 1 gets the remaining space → Table renders rows
+    │
+    └─ no (percentage chain ends in auto)  ← the Reports page
+          │
+          ▼
+      height resolves to 0
+          │
+          ▼
+      Table height={0} → zero rows, no error   ← the blank screen
+```
+
 ## 💡 The mechanics of the bug
 
 The chain has three links, and breaking any one of them produces the same blank screen.
