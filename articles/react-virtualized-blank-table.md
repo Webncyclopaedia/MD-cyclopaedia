@@ -107,7 +107,8 @@ That's why the bug is invisible in code review. Every individual piece is correc
 - `Table` receives the props it requires;
 - the data is present.
 
-The failure is a **contract between three layers**, none of which can see the others.
+> [!IMPORTANT]
+> The failure is a **contract between three layers**, none of which can see the others.
 
 ## 🧪 Why it worked on the other page
 
@@ -216,6 +217,9 @@ A one-line guard turns a blank screen into a diagnosable state:
 ```
 
 And if the table lives in a tab that is mounted while hidden (`display: none`), mount it lazily or force a re-measure when the tab becomes visible — a hidden container measures `0 × 0` and, depending on the resize detection in use, may not re-measure on its own.
+
+> [!WARNING]
+> `CellMeasurerCache` memoises heights **by index**, not by row: sort the table and "row 0 is 48px" still refers to a record that moved to a different position — overlapping rows, clipped text, a lying scrollbar. Invalidate with `cache.clearAll()` on every sort, filter or pagination change; the next trap section shows the code.
 
 ## 🔪 The second trap: heights cached by position, not by row
 
