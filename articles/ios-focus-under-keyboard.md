@@ -12,7 +12,12 @@
 
 > **TL;DR:** On iOS the keyboard is an overlay: the layout viewport keeps its size, so a focused field can be perfectly "on the page" and under the keyboard at once — and Safari's automatic reveal targets the document scroller, which an app-shell layout (`height: 100%; overflow: hidden` + inner scroller) defeats. Cure: scroll the container that actually scrolls the focused field by the difference to the keyboard's top edge (`visualViewport` geometry), delayed a beat so the keyboard animation and Safari's own attempt run first.
 
+<details>
+<summary>🧾 Case background (click to expand)</summary>
+
 > A real-world case: a Vite + React checkout. On Android everything is fine — the browser scrolls the focused field into view. On iPhone, tapping a field in the lower half of the form leaves it **behind the keyboard**: the user types blind. The layout is correct, the field is visible on screen — but under the overlay.
+
+</details>
 
 ## 🐛 Symptom
 
