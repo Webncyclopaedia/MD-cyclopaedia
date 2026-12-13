@@ -29,6 +29,22 @@ Every user action produces two identical requests, milliseconds apart. Sometimes
 
 `<button>` inside a form defaults to `type="submit"`. The click handler runs *and* the browser submits the form, which runs `onSubmit` — the same payload goes out twice unless `preventDefault` is called somewhere.
 
+The map of one click, two charges:
+
+```text
+user clicks "Pay"
+    │
+    ▼
+button activation (type="submit" default)
+    │
+    ├─ click handler runs        → POST /pay   (charge #1)
+    │
+    └─ native form submission    → onSubmit    → POST /pay   (charge #2)
+    │
+    ▼
+two identical requests, one click    ← the support ticket
+```
+
 ## 💡 The mechanics of the bug
 
 > [!IMPORTANT]
