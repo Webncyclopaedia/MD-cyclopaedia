@@ -46,6 +46,30 @@ The trigger combination:
 3.  **iOS WebKit**, at any zoom level below the maximum;
 4.  The field receives focus — by tap, by "Next" on the keyboard, or programmatically.
 
+The map of where the zoom is born:
+
+```text
+tap on the input
+    │
+    ▼
+WebKit measures the computed font size: 14px
+    │
+    ▼
+14px < 16px threshold → "unreadable, zoom in"
+    │
+    ▼
+visualViewport.scale: 1 → ~1.14 (layout stays 375px wide)
+    │
+    ├─ position: fixed elements stay pinned to the LAYOUT viewport
+    │     → the submit button is outside what the user sees
+    │
+    ▼
+keyboard closes → animated zoom-out races the scroll position
+    │
+    ▼
+page settles a few dozen px off    ← "the page stays shifted"
+```
+
 16px is the threshold, and it's about the **computed** value in pixels, not the number you typed. That's the part that makes this bug subtle: `font-size: 0.875rem` is 14px in a default-root project and 8.75px in a project with `html { font-size: 62.5% }`. A `clamp()` or a media query can also drop a control under 16px only on narrow screens — which is exactly where the phone lives, so it looks like a device bug.
 
 ```css
