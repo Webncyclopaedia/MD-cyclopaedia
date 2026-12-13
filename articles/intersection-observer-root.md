@@ -10,6 +10,8 @@
 | **Root cause** | The default root is the viewport — intersection is computed against it, not against the container the user scrolls |
 | **Fix in one line** | Pass the scrolling container as `root`; add `rootMargin` to preload; `disconnect()` on cleanup |
 
+> **TL;DR:** An `IntersectionObserver`'s default root is the viewport — a sentinel inside an inner `overflow-y: auto` container is measured against the window, so the callback fires at the wrong position or never. The fix is one property everyone forgets because the demo scrolls the document. Cure: pass the scrolling container as `root`, add `rootMargin` (infinite scroll wants "load before seen"), and `disconnect()` on cleanup — a leaked observer double-loads pages.
+
 > A real-world case: a React feed using `IntersectionObserver` to load the next page when the sentinel `<div>` enters the viewport. It worked in the demo — full-page scroll. In the app the feed lives in a sidebar panel with its own `overflow-y: auto` — and the observer fired only when the sentinel was near the **window's** bottom, which the sidebar never reached. The user ran out of content two screens before the real end.
 
 ## 🐛 Symptom
