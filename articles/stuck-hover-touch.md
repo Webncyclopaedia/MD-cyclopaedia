@@ -28,6 +28,27 @@ On a touch device, the first tap opens the hover dropdown. Tapping elsewhere doe
 
 Touch devices emulate `:hover` on first tap: the browser needs somewhere to deliver the "hover" state, and it sticks it to the tapped element. There is no "pointer left the element" event on touch, so nothing ever clears the state.
 
+The map of the state that never resets:
+
+```text
+first tap on the menu trigger
+    │
+    ▼
+browser applies :hover and pins it
+    │
+    ▼
+.menu-item:hover .dropdown → display: block
+    │
+    ▼
+user taps elsewhere on the page
+    │
+    ▼
+no "pointer left" event exists on touch
+    │
+    ▼
+:hover never resets → dropdown stays open     ← stuck
+```
+
 ## 💡 The mechanics of the bug
 
 > [!IMPORTANT]
