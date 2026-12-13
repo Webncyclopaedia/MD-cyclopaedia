@@ -12,7 +12,12 @@
 
 > **TL;DR:** In Safari private browsing, `localStorage.setItem` throws `QuotaExceededError` on the very first write (zero-quota ephemeral storage by design), and an unguarded call inside a handler kills everything after it — toasts, analytics, even the state update. Cure: wrap storage in a try/catch facade with an in-memory fallback, and structure code as state first, persist last, so the UI works even when persistence fails.
 
+<details>
+<summary>🧾 Case background (click to expand)</summary>
+
 > A real-world case: a Next.js store. A customer in Safari private mode adds three items to the basket, goes to another tab to check a promo code, comes back — the basket is empty. No error in the UI; a `QuotaExceededError` sits in the console from page load. The basket logic is "write every change to localStorage", and every write silently failed from the first click.
+
+</details>
 
 ## 🐛 Symptom
 
