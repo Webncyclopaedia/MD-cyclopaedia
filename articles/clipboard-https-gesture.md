@@ -12,11 +12,11 @@
 
 > A real-world case: a Vite + React tool deployed on an internal staging host over plain HTTP. The "Copy config" button worked in the office (behind an https-terminating proxy) and silently failed for a colleague hitting the server directly: `navigator.clipboard` is `undefined`, `writeText` rejects with `NotAllowedError`. In Safari it also demanded a real user gesture. Same code, three different failure modes.
 
-## Symptom
+## 🐛 Symptom
 
 `navigator.clipboard` is `undefined` (insecure context), or `writeText()` rejects with `NotAllowedError` (no user gesture / permission denied). A try/catch shows the failure, but users just report "the button does nothing". On some browsers it works on the first click and fails on a retry triggered programmatically.
 
-## When it appears
+## ⚙️ When it appears
 
 ```ts
 async function copyConfig() {
@@ -28,13 +28,13 @@ async function copyConfig() {
 - **No user activation**: a copy triggered from `useEffect`, a timer, or a chained promise after an await is no longer "within the gesture".
 - **Safari specifics**: `navigator.clipboard.writeText` requires the gesture directly; the older `document.execCommand("copy")` needs a selection and a `copy` event listener.
 
-## The mechanics of the bug
+## 💡 The mechanics of the bug
 
 Clipboard write is a powerful capability, so browsers gate it twice: the API exists only in secure contexts, and the call must happen during user activation (roughly, within the same task as a real interaction). An `await` before `writeText` can drop the activation window in some engines — which is why "works on click, fails after an async prep step" is a reported shape.
 
 `document.execCommand("copy")` is the legacy fallback: deprecated, but it works over http and accepts a `copy` event handler placing data on the clipboard. Between the three behaviors, a "simple copy button" has four different code paths in the wild.
 
-## How we found it
+## 🔬 How we found it
 
 ```js
 navigator.clipboard;             // undefined on http
@@ -43,7 +43,7 @@ navigator.clipboard.writeText("x").catch((e) => console.log(e.name));
 // NotAllowedError on Safari without a direct gesture
 ```
 
-## The fix
+## 🩹 The fix
 
 Feature-detect, keep the call inside the gesture, degrade gracefully:
 
@@ -71,7 +71,7 @@ Rule: call `writeText` **synchronously within the click handler** — do the asy
 
 ---
 
-## Takeaways (checklist)
+## ✅ Takeaways (checklist)
 
 1.  The Clipboard API exists only in secure contexts — `navigator.clipboard` is `undefined` over http; `isSecureContext` is the check.
 2.  `writeText` must run within the user gesture; an `await` between click and copy can lose the activation on some engines.
