@@ -12,11 +12,11 @@
 
 > A real-world case: a React reminder app. Users set a reminder for "tomorrow at 09:00". In late October (EU) and early November (US), every reminder scheduled for the DST transition morning fired **an hour late**. The scheduler code is deterministic; the calendar is not.
 
-## Symptom
+## 🐛 Symptom
 
 Reminders scheduled across a DST boundary fire at 10:00 instead of 09:00 (or 08:00). The bug appears twice a year, on exact dates, in a band of timezones — and testing "tomorrow" any other day of the year never reproduces it. The stored timestamps look plausible in every log.
 
-## When it appears
+## ⚙️ When it appears
 
 ```ts
 const remindAt = new Date();
@@ -26,7 +26,7 @@ remindAt.setHours(9, 0, 0, 0);                  // "9 o'clock" of… which day?
 
 Or the server-side twin: `new Date(now + 24 * 60 * 60 * 1000)` and then rendering with local formatting. Any "add a day", "add a month", "next week" arithmetic performed on `Date` objects carrying local time.
 
-## The mechanics of the bug
+## 💡 The mechanics of the bug
 
 "Tomorrow at 09:00" is a **calendar** statement; a `Date` is a **moment**. The shift happens when those two representations meet across a DST boundary:
 
@@ -36,7 +36,7 @@ Or the server-side twin: `new Date(now + 24 * 60 * 60 * 1000)` and then renderin
 
 The deeper trap: the server (UTC, no DST) and the client (local, DST) disagree on what "midnight" and "9am" mean, and any pipeline that mixes them inherits the shift. Twice a year, a band of timezones lights up.
 
-## How we found it
+## 🔬 How we found it
 
 Set the machine clock to the night of the transition (or fake `Date` in tests), schedule "tomorrow 09:00" and print:
 
@@ -49,7 +49,7 @@ t.toString();
 
 Compare `new Date(y, m, d + 1, 9)` (calendar) with `now + 86400000` (arithmetic) across the boundary — the two disagree by an hour.
 
-## The fix
+## 🩹 The fix
 
 Operate on the calendar, not on the clock:
 
@@ -71,7 +71,7 @@ Rules that hold twice a year:
 
 ---
 
-## Takeaways (checklist)
+## ✅ Takeaways (checklist)
 
 1.  "Tomorrow at 9" is calendar math; `Date + 24h` is clock math — across DST they differ by an hour, in either direction.
 2.  The bug is biannual, timezone-banded, and unreproducible on any other day — write the boundary-crossing test deliberately.
