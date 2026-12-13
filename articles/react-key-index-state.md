@@ -30,13 +30,15 @@ Any list where items can move (delete, insert, sort, filter) while rows hold int
 
 ## 💡 The mechanics of the bug
 
-React reconciles children by key: the key is the item's identity across renders. With `key={index}`, identity is the *slot*, not the *item*. When items shift, React sees "slot 2 still exists" and **reuses the component instance** — the same DOM node, the same uncontrolled input value, the same focus — but mounts the next item's props into it. Internal state belongs to the slot and stays put while the data moves.
+> [!IMPORTANT]
+> React reconciles children by key: the key is the item's identity across renders. With `key={index}`, identity is the *slot*, not the *item*. When items shift, React sees "slot 2 still exists" and **reuses the component instance** — the same DOM node, the same uncontrolled input value, the same focus — but mounts the next item's props into it. Internal state belongs to the slot and stays put while the data moves.
 
 The nastier variant: a component that fetches in an effect keyed by `task.id` shows a flash of the previous item's data, because the effect re-runs *after* the instance is reused — stale state paints first.
 
 ## 🔬 How we found it
 
-Reproduce with three rows and a text input in each: type "A" in row 2, delete row 1 — the "A" is now in row 1 (the same slot, the same DOM node). In DevTools → Components, inspect the key prop: it changes when items move, which is the definition of a non-identity key.
+> [!TIP]
+> The three-row test exposes it in ten seconds: type "A" into row 2's input, delete row 1 — the "A" migrates with the slot, not with the item. In DevTools → Components, inspect the key prop: it changes when items move, which is the definition of a non-identity key.
 
 ## 🩹 The fix
 
