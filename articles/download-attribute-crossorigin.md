@@ -12,7 +12,12 @@
 
 > **TL;DR:** The `download` attribute is a suggestion scoped by origin: cross-origin, the browser disregards it (Chrome drops the filename, Safari ignores it entirely), because otherwise any page could drop foreign files into the user's Downloads. The server's `Content-Disposition: attachment` header is the only cross-origin-correct authority. Cure: set the header at the source (object metadata or CDN rule), or proxy the file through your own origin and keep the attribute; `URL.createObjectURL` stays same-origin by construction.
 
+<details>
+<summary>🧾 Case background (click to expand)</summary>
+
 > A real-world case: a Next.js site with "Download report (PDF)" links pointing to a CDN. On desktop Chrome — clicking navigates to the PDF in a new tab instead of downloading. The `download` attribute is right there in the markup. On Safari it doesn't even open; it just re-loads the page. Files hosted on the same origin download perfectly.
+
+</details>
 
 ## 🐛 Symptom
 
