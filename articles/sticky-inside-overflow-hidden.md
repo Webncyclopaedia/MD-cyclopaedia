@@ -35,7 +35,8 @@ Sticky works relative to its **nearest scrolling ancestor**. `overflow: hidden` 
 
 ## 💡 The mechanics of the bug
 
-`sticky` is positioned relative to the nearest ancestor with a scrolling mechanism, and it only "sticks" while that ancestor is being scrolled and the element's box is inside it. Two classic kill conditions:
+> [!IMPORTANT]
+> `sticky` is positioned relative to the nearest ancestor with a scrolling mechanism, and it only "sticks" while that ancestor is being scrolled and the element's box is inside it. Two classic kill conditions:
 
 1.  **An `overflow: hidden/auto/scroll` ancestor** becomes the scroll context; if that ancestor doesn't scroll, sticky never activates.
 2.  **The sticky element's parent ends** — sticky is bounded by its parent's box: once the parent scrolls out, the element goes with it. A sticky header inside a short wrapper can't stick through the whole table.
@@ -56,7 +57,8 @@ while (node) {
 // .card hidden   ← found it
 ```
 
-The control experiment: set `overflow: visible` on `.card` — the header sticks again instantly (and the rounded-corner clipping moves to an inner wrapper).
+> [!TIP]
+> The control experiment: set `overflow: visible` on `.card` — the header sticks again instantly (and the rounded-corner clipping moves to an inner wrapper).
 
 ## 🩹 The fix
 
