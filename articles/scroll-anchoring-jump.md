@@ -12,11 +12,11 @@
 
 > A real-world case: a Vite + React feed where images lazy-load without fixed dimensions. A user reads halfway down, the images above finish loading, and the page **yanks the viewport up** — the paragraph the user was reading jumps out from under their finger. It also fires the other way: an above-fold banner collapses, and everything shifts down mid-scroll.
 
-## Symptom
+## 🐛 Symptom
 
 The scroll position changes on its own while content loads or collapses above the viewport: the user is reading, the text under their eyes moves, the scrollbar thumb jumps. `window.scrollY` changes with no user action, sometimes repeatedly during a few seconds of loading. Notably it does **not** happen when the network is fast — which made it invisible in the office and constant on 3G.
 
-## When it appears
+## ⚙️ When it appears
 
 ```html
 <img src="/photo.jpg" /> <!-- no width/height, no aspect-ratio -->
@@ -29,7 +29,7 @@ The scroll position changes on its own while content loads or collapses above th
 
 Chrome and Firefox implement **scroll anchoring**: when content *above* the current viewport changes size, the browser adjusts the scroll position to keep the "anchor node" — roughly, what the user is looking at — visually stable. Without reserved space, loading images shrink the flow momentarily, anchors re-select, and the compensation overshoots.
 
-## The mechanics of the bug
+## 💡 The mechanics of the bug
 
 Scroll anchoring is a good feature fighting bad layout. It anchors to an element in the current viewport and, after any DOM change that would shift it, adjusts `scrollTop` to keep it in place. Two cases break the illusion:
 
@@ -38,7 +38,7 @@ Scroll anchoring is a good feature fighting bad layout. It anchors to an element
 
 The `overflow-anchor` property exists to control this, and `overflow-anchor: none` on the changing subtree removes it from anchoring consideration.
 
-## How we found it
+## 🔬 How we found it
 
 Throttle the network to "Slow 3G" in DevTools, scroll down a few screens, and watch `scrollY` in the console while images above finish:
 
@@ -48,7 +48,7 @@ setInterval(() => { if (scrollY !== y) console.log("jump", y, "→", scrollY); y
 // "jump 3421 → 3397" with zero user input
 ```
 
-## The fix
+## 🩹 The fix
 
 Reserve space so the flow never changes size:
 
@@ -73,7 +73,7 @@ Surgical options when the changing element is legitimate:
 
 ---
 
-## Takeaways (checklist)
+## ✅ Takeaways (checklist)
 
 1.  Scroll anchoring compensates for layout changes above the viewport — with unsized media it over-corrects and the page jumps.
 2.  Reserve space for every late-loading resource: `width`/`height` attributes or `aspect-ratio`.
