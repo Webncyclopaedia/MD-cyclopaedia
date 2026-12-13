@@ -28,6 +28,27 @@ rows.sort((a, b) => String(a.invoice).localeCompare(String(b.invoice))); // ✗
 
 Numbers stored as strings (CSV import, URL params, `input.value`) plus a comparator that doesn't know it — or no comparator at all.
 
+The map of the wrong order:
+
+```text
+rows: [2, 10, 100, 20, 3]  (numbers stored as strings)
+    │
+    ▼
+rows.sort()                       ← no comparator
+    │
+    ▼
+every element → String()          ← "2", "10", "100", "20", "3"
+    │
+    ▼
+compare UTF-16 code units:        "1" < "2"  →  "10" < "2"
+    │
+    ▼
+result: [1, 10, 100, 2, 20, 3]    ← alphabetical, not numeric
+    │
+    ▼
+UI shows "newest first" = oldest item on top   ← nobody notices for weeks
+```
+
 ## 💡 The mechanics of the bug
 
 `Array.prototype.sort()` without a comparator converts every element to a string and compares UTF-16 code units: `"10" < "2"` because `"1"` is before `"2"`. With a comparator, `localeCompare` applies language rules that also have no notion of magnitude — `"10"` still sorts before `"2"`.
