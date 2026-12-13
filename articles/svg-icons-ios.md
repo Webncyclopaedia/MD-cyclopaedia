@@ -56,7 +56,8 @@ The trigger combination:
 
 An SVG's percentage sizes are computed relative to its containing block. An SVG is a replaced element with its own intrinsic logic based on the viewBox, and when it sits inside a flex container (where a flex item's height is often derived from `auto`), WebKit resolves the SVG's final box differently from Blink and Gecko: the percentage height resolves incorrectly, and the icon gets a squashed or near-zero box that is then clipped by the round container. That is exactly what looks like the button's space "eating" the icon.
 
-Nobody has documented WebKit's exact internals here — but the pattern reproduces reliably and is widely reported by developers: **percentage sizes on the inline SVG itself inside flex are a lottery on mobile WebKit**.
+> [!IMPORTANT]
+> Nobody has documented WebKit's exact internals here — but the pattern reproduces reliably and is widely reported by developers: **percentage sizes on the inline SVG itself inside flex are a lottery on mobile WebKit**.
 
 ## 🔬 The key clue that closed the diagnosis
 
@@ -88,7 +89,9 @@ The same `45%` pattern lived in a second place on the page (the icons in the foo
 
 - **Contrast method**: place a known-good element next to the broken one (an icon with fixed attributes). A two-line difference in the code = suspect found;
 - **Minimal repro**: extract the button with the percentage SVG into a separate snippet and compare rendering in desktop Safari (fine) and on iPhone (broken) — that filters out all the other layers;
-- **Priority rule**: if the bug shows up only on iPhone and in all browsers at once, it's WebKit, not a specific browser; look in the CSS for non-standard techniques (percentages on SVG, overflow on the root, viewport units in dynamic toolbars).
+
+> [!TIP]
+> **Priority rule:** if the bug shows up only on iPhone and in every browser at once, it's WebKit, not a specific browser — look in the CSS for non-standard techniques (percentages on SVG, overflow on the root, viewport units in dynamic toolbars).
 
 ---
 
