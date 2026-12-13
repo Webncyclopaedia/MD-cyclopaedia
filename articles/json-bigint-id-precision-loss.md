@@ -103,7 +103,8 @@ BigInt(id).toString();       // "1234567890123456768" ← what the double actual
 
 Both lines describe the *same* double, and neither shows the ID you sent. Chrome DevTools and Node's `console.log` print the shortest decimal string that re-parses to that double — a convenience that hides the exact stored value. So the log "looks plausible": nineteen digits, starts correctly, no error. You compare it with the API response, see `...789` vs `...800`, and conclude "the server sent something else".
 
-The JSON preview in DevTools is worse: it re-serializes the parsed object, so *both* sides of your comparison have already passed through the same rounding. The raw text (`view-source`, `curl`, "Copy response body") is the only artifact that still knows the truth.
+> [!WARNING]
+> The JSON preview in DevTools is worse: it re-serializes the parsed object, so *both* sides of your comparison have already passed through the same rounding. The raw text (`view-source`, `curl`, "Copy response body") is the only artifact that still knows the truth.
 
 ## 🔬 How we found it
 
@@ -139,7 +140,8 @@ console.log(parsed[0].id === parsed[1].id);       // true  — the browser is no
 
 ## 🩹 The fix
 
-The real fix is not a better parser. It's a rule: **an identifier is a string, not a number.** The digits are data, not arithmetic.
+> [!IMPORTANT]
+> The real fix is not a better parser. It's a rule: **an identifier is a string, not a number.** The digits are data, not arithmetic.
 
 ### 1. Make the API contract say `string`
 
@@ -226,6 +228,9 @@ assertSafeInteger(1234567890123456789, "orderId");  // throws — loudly, at the
 ```
 
 That last line is the test that was missing: a fixture with a real production-shaped ID would have failed instantly, instead of passing with `id: 1`.
+
+> [!TIP]
+> Reserve real numbers for arithmetic — counts, percentages, durations, money in minor units — and assert `Number.isSafeInteger` on them at every boundary. `1,240_00` cents is safe; a 19-digit Snowflake ID is not.
 
 ### 6. Compare and sort IDs as big integers, not as text
 
