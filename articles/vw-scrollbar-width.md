@@ -12,11 +12,11 @@
 
 > A real-world case: a Vite + React landing. A hero section set to `width: 100vw` — "full viewport width, simple". On any page that scrolls vertically, a horizontal scrollbar appears: the layout is exactly the width of the vertical scrollbar too wide.
 
-## Symptom
+## 🐛 Symptom
 
 A horizontal scrollbar appears on every page tall enough to scroll vertically, and disappears when the content is short. The offending elements (heroes, full-bleed sections) are each exactly one scrollbar-width too wide. Measuring in DevTools: `100vw` is larger than `document.documentElement.clientWidth` by the scrollbar width.
 
-## When it appears
+## ⚙️ When it appears
 
 ```css
 .hero {
@@ -26,13 +26,13 @@ A horizontal scrollbar appears on every page tall enough to scroll vertically, a
 
 `100vw` means 100% of the **initial containing block's width** — and per spec that includes the vertical scrollbar's width when one is (or may be) shown. `%` widths, by contrast, resolve against the containing block **excluding** the scrollbar. So `100vw > 100%` on any scrollable page.
 
-## The mechanics of the bug
+## 💡 The mechanics of the bug
 
 `vw` units are defined against the viewport *including* the scrollbar area. The vertical scrollbar eats 10–17px of the content area (per platform/browser), but `100vw` doesn't know that. An element sized `100vw` inside that narrower content area overflows by the scrollbar width — creating exactly the horizontal scrollbar whose existence justifies `100vw` being wrong. A self-sustaining loop, and a layout that is "always a few px too wide".
 
 Classic trigger: a page that mostly fits (no scrollbar) but has one long section — the hero is fine on the short pages, and breaks on the long one.
 
-## How we found it
+## 🔬 How we found it
 
 ```js
 document.documentElement.clientWidth;    // 1285 (content area, no scrollbar)
@@ -42,7 +42,7 @@ innerWidth;                              // 1300 (includes scrollbar)
 
 Or in DevTools: the horizontal scrollbar appears on tall pages only, and `100vw` elements measure wider than `100%` siblings.
 
-## The fix
+## 🩹 The fix
 
 Use the units that resolve against the real content box:
 
@@ -59,7 +59,7 @@ For genuinely fixed-to-viewport overlays (modals, drawers), `position: fixed; in
 
 ---
 
-## Takeaways (checklist)
+## ✅ Takeaways (checklist)
 
 1.  `100vw` includes the vertical scrollbar's width; `100%` excludes it — on any scrollable page they differ.
 2.  The horizontal scrollbar caused by `100vw` is self-sustaining: its existence is what makes `100vw` wrong.
