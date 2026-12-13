@@ -12,11 +12,11 @@
 
 > A real-world case: a Vite + React checkout. On Android everything is fine — the browser scrolls the focused field into view. On iPhone, tapping a field in the lower half of the form leaves it **behind the keyboard**: the user types blind. The layout is correct, the field is visible on screen — but under the overlay.
 
-## Symptom
+## 🐛 Symptom
 
 On iOS Safari, focusing an input near the bottom of the page does not scroll it into the visible area above the keyboard. The page may not scroll at all (if the body is locked or `height: 100%`), or scrolls by the wrong amount. `window.innerHeight` stays the full height — iOS does not resize the layout viewport for the keyboard, it overlays it.
 
-## When it appears
+## ⚙️ When it appears
 
 ```css
 html, body {
@@ -31,7 +31,7 @@ html, body {
 
 iOS scrolls the **document** to reveal the focused field. If the document doesn't scroll (an app-shell layout with an inner scrolling container), the browser's built-in reveal does nothing.
 
-## The mechanics of the bug
+## 💡 The mechanics of the bug
 
 Two facts stack:
 
@@ -40,7 +40,7 @@ Two facts stack:
 
 The companion trap: reading `window.innerHeight` tells you nothing about what the user can see — `visualViewport.height` (shrunken by the keyboard) and `visualViewport.offsetTop` are the honest numbers.
 
-## How we found it
+## 🔬 How we found it
 
 On a device (or simulator with a software keyboard):
 
@@ -51,7 +51,7 @@ visualViewport.offsetTop;        // how far the "camera" moved
 document.activeElement.getBoundingClientRect().bottom; // below visualViewport.height → hidden
 ```
 
-## The fix
+## 🩹 The fix
 
 Scroll the container that actually scrolls, with the numbers that are actually true:
 
@@ -74,7 +74,7 @@ The 300ms grace accounts for iOS's own scroll-into-view attempt and the keyboard
 
 ---
 
-## Takeaways (checklist)
+## ✅ Takeaways (checklist)
 
 1.  iOS keyboard is an overlay: the layout viewport doesn't resize, and `window.innerHeight` lies — read `visualViewport`.
 2.  Safari's automatic focus reveal targets the document scroller; inner-scroll-container layouts defeat it.
