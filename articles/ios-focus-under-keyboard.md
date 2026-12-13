@@ -3,6 +3,13 @@
 
 # The focused input that hid under the keyboard: iOS and the scroll that never happened
 
+| 🪪 Bug passport | |
+| :--- | :--- |
+| **Symptom** | On iPhone, a focused input in the lower half of the form stays behind the keyboard; the user types blind; Android scrolls it into view |
+| **Environment** | iOS Safari: an app-shell layout (`height: 100%; overflow: hidden` on body, an inner scrolling container) |
+| **Root cause** | The iOS keyboard is an overlay (layout viewport unchanged) and Safari's focus reveal targets the document scroller — which inner-scroll layouts defeat |
+| **Fix in one line** | Scroll the container that actually scrolls, using `visualViewport` geometry, after a short delay for the keyboard animation |
+
 > A real-world case: a Vite + React checkout. On Android everything is fine — the browser scrolls the focused field into view. On iPhone, tapping a field in the lower half of the form leaves it **behind the keyboard**: the user types blind. The layout is correct, the field is visible on screen — but under the overlay.
 
 ## Symptom
