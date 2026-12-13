@@ -12,11 +12,11 @@
 
 > A real-world case: a Vite + React landing page with a hero loop video — `<video autoplay>`. On desktop and Android it plays silently and beautifully. On iPhone it shows the first frame and stops. Adding `autoplay` again, "fixing" React props, preloading — nothing. The video only starts after the user taps the big custom play button that was supposed to be decorative.
 
-## Symptom
+## 🐛 Symptom
 
 `<video autoplay>` does not play on iOS Safari (and WKWebView apps): poster frame visible, `video.paused === true`, no error. Calling `play()` from `useEffect` returns a rejected promise: `NotAllowedError: The request is not allowed by the user agent or the platform…`. On desktop the same markup autoplays fine.
 
-## When it appears
+## ⚙️ When it appears
 
 ```tsx
 <video src="/hero.mp4" autoPlay /> {/* plays everywhere except iPhone */}
@@ -24,7 +24,7 @@
 
 Any video meant to start without a user gesture on iOS: hero loops, animated explainers, carousel slides with video. The video element may also be re-created on route change — the rejection repeats for each mount.
 
-## The mechanics of the bug
+## 💡 The mechanics of the bug
 
 iOS will not start media playback with sound without a user gesture — a deliberate policy against surprise audio and battery burn (and against cellular data waste). The rules, in practice:
 
@@ -34,7 +34,7 @@ iOS will not start media playback with sound without a user gesture — a delibe
 
 So the browser is not "broken": the markup asked for the one combination iOS refuses — unmuted, inline, programmatic start.
 
-## How we found it
+## 🔬 How we found it
 
 ```js
 video.play().catch((e) => console.log(e.name, e.message));
@@ -45,7 +45,7 @@ video.playsInline; // false in Safari (the property mirrors the attribute)
 
 Test in Low Power Mode (Settings → Battery) — autoplay vanishes even for correct markup; that's the case that convinces stakeholders the fallback is needed.
 
-## The fix
+## 🩹 The fix
 
 ```tsx
 <video
@@ -68,7 +68,7 @@ And treat the rejected promise as a signal, not an accident: catch `NotAllowedEr
 
 ---
 
-## Takeaways (checklist)
+## ✅ Takeaways (checklist)
 
 1.  iOS autoplays only **muted** videos, inline only with **`playsinline`** — both as attributes on the element.
 2.  Setting `video.muted = true` from JS after load is not equivalent to the `muted` attribute on iOS.
