@@ -12,11 +12,11 @@
 
 > A real-world case: a React dashboard with a 30-second `setInterval` polling live prices. A customer leaves the tab open overnight; in the morning the chart shows a staircase of gaps — the poller fired every ~5 minutes, sometimes not for 20 minutes, while the tab sat in a background window. The server, meanwhile, logged a *burst* of requests exactly when the user came back.
 
-## Symptom
+## 🐛 Symptom
 
 Timers fire far less often than scheduled when the tab is not visible: a 30s interval degrades to 60s, then to once per minute, and under battery pressure to once every several minutes. On return, several queued callbacks execute in a burst. On some machines `Date.now()` inside the callback shows minutes of drift.
 
-## When it appears
+## ⚙️ When it appears
 
 ```js
 setInterval(() => {
@@ -26,7 +26,7 @@ setInterval(() => {
 
 Any `setTimeout`/`setInterval`-based heartbeat, countdown, or poll — plus "silent notification" features. Chrome, Firefox and Safari all throttle; the details differ, the direction doesn't.
 
-## The mechanics of the bug
+## 💡 The mechanics of the bug
 
 Browsers budget timer execution per page: hidden tabs get their timers aligned to whole seconds (Chrome), then to once per minute after a few minutes (Chrome's "intensive throttling"), and Safari goes further under Low Power Mode. The intent is battery life; the effect is that a timer is no longer a clock.
 
@@ -36,7 +36,7 @@ Three corollaries bite production code:
 2.  **Burst**: a chain of `setTimeout(fn, 0)` or several elapsed intervals can execute back-to-back when the page becomes visible, hammering the server in a spike.
 3.  **Silence**: a watchdog or heartbeat built on a 5s timer in a hidden tab simply never runs on schedule — see also the WebSocket article in this series.
 
-## How we found it
+## 🔬 How we found it
 
 ```js
 setInterval(() => console.log(Date.now()), 30_000);
@@ -47,7 +47,7 @@ document.visibilityState; // "hidden" during the gaps
 
 Cross-check with the server: request timestamps cluster around page-focus moments.
 
-## The fix
+## 🩹 The fix
 
 Anchor to wall time, not to the timer:
 
@@ -67,7 +67,7 @@ Decisions to make explicitly:
 
 ---
 
-## Takeaways (checklist)
+## ✅ Takeaways (checklist)
 
 1.  Background tabs throttle timers by design: minutes between fires, bursts on return, drift everywhere.
 2.  Never derive elapsed time from "how many times did the interval run" — store timestamps and compute.
