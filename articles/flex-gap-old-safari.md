@@ -38,11 +38,13 @@ The support matrix is asymmetric and that's the trap: `gap` in **grid** shipped 
 
 `gap` was defined for grid first, and browser engines implemented it there years before extending it to flex layout. Until 14.1, WebKit parsed `gap` in a flex container (it's a valid property — it applies to multi-column too) but the flex layout algorithm didn't consume it, so it silently does nothing. There is no error, no fallback value, no way to detect it from computed styles — `getComputedStyle(el).gap` may even report `"12px"`.
 
-The margin "fix" people then apply (`margin-right: 12px` on every child) double-spaces on modern browsers unless combined with `gap: 0` and media queries — a matrix of overrides that rots.
+> [!WARNING]
+> The margin "fix" people then apply (`margin-right: 12px` on every child) double-spaces on modern browsers unless combined with `gap: 0` and media queries — a matrix of overrides that rots.
 
 ## 🔬 How we found it
 
-Check the exact engine version on a stuck device, or in DevTools device emulation with an old Safari user agent — computed `gap` lies, the layout doesn't. The render test is one line: a flex row of two boxes with `gap: 12px`, measured with `getBoundingClientRect()` — a zero distance between boxes is the fingerprint.
+Check the exact engine version on a stuck device, or in DevTools device emulation with an old Safari user agent — computed `gap` lies, the layout doesn't. > [!TIP]
+> The render test is one line: a flex row of two boxes with `gap: 12px`, measured with `getBoundingClientRect()` — a zero distance between boxes is the fingerprint.
 
 ## 🩹 The fix
 
