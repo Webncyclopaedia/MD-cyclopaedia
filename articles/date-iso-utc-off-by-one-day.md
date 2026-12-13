@@ -12,7 +12,7 @@
 
 > A real-world case: a Vite + React booking app. The user picks **March 1** on the calendar. The server stores the clean string `"2026-03-01"`. The confirmation page shows... **February 28**. The database is correct. The network response is correct. Only the rendered page is wrong — and only for some users, in some parts of the world.
 
-## Symptom
+## 🐛 Symptom
 
 A date that was picked once comes back as the day before.
 
@@ -21,7 +21,7 @@ A date that was picked once comes back as the day before.
 - So you check the logs — and the logs look fine too (more on why below, it's the sneakiest part).
 - The page itself is the only place where March 1 has quietly become Feb 28.
 
-## Where it starts
+## 📍 Where it starts
 
 The code looks harmless:
 
@@ -39,7 +39,7 @@ date.toLocaleDateString(); // "2/28/2026" ← wait, what?
 
 String in, `Date` in the middle, string out. Three steps, and one of them throws the day off by a few hours — enough to cross midnight.
 
-## Why the browser does this
+## 💡 Why the browser does this
 
 First fact about `Date`: it does **not** hold a date. It holds one number — milliseconds since Jan 1, 1970, UTC. A `Date` always means "an exact moment". To show it as a calendar day, the browser converts that moment into **your local clock time**. Where you live changes the answer.
 
@@ -69,7 +69,7 @@ e.getDate();         // 1 ← everything looks normal
 
 The string is the same. The `Date` is the same. But midnight UTC falls on **Feb 28, 7 pm** in New York and on **March 1, 9 am** in Tokyo. Only people behind UTC get bitten by this direction of the bug — which is exactly why it survived code review: the reviewer lived in Europe.
 
-## The other direction of the same bug
+## 🔄 The other direction of the same bug
 
 One important correction to how I first explained this: the bug is **not only about parsing, and not only about users west of UTC**. The same midnight problem works in reverse — on the way **out** — for users east of UTC.
 
@@ -94,7 +94,7 @@ So the full picture:
 
 Either way, the day that gets eaten is always the one at the UTC boundary. My earlier "it only shifts backward, and only for Americans" was half the story: Americans lose the day on **read**, everyone east loses it on **write**. Both patches below are needed.
 
-## The sneakiest part: logs that look correct
+## 🕵️ The sneakiest part: logs that look correct
 
 While debugging, two lines next to each other can both "look right":
 
@@ -107,7 +107,7 @@ d.toLocaleDateString(); // "2/28/2026"                ← the user's local day
 
 `toISOString()` prints UTC — it hands back the exact string you started with. Every "local" getter (`getDate`, `getMonth`, `toLocaleDateString`) reads your own clock. So the first log says "all good" and the second one shows the bug — and you spend an hour doubting the second one.
 
-## A quick test that proves it
+## 🔬 A quick test that proves it
 
 Run this in the browser console of the affected user (or set your machine's clock for the test):
 
@@ -130,7 +130,7 @@ diagnose("2026-03-01");
 
 If **"instant (UTC)"** says one day and **"day the user sees"** says another — that's this bug, confirmed. If the offset is positive (Americas), the break shows on display; if negative (Asia, Oceania), watch out for the save path instead.
 
-## The fix
+## 🩹 The fix
 
 ### 1. Best fix: stop turning calendar dates into `Date` objects
 
@@ -197,7 +197,7 @@ day.equals(otherDay); // honest comparison
 
 ---
 
-## Takeaways (checklist)
+## ✅ Takeaways (checklist)
 
 1.  **`Date` is a moment, not a date.** Under the hood it's one number: milliseconds since 1970 UTC. Shows as a "day" only after a local-time conversion — and that conversion depends on where the user lives.
 2.  **Parsing depends on the string's shape:** `"2026-03-01"` → midnight UTC; `"2026-03-01T00:00:00"` (no zone) → midnight local. Adding and removing the time part changes the timezone the browser assumes.
