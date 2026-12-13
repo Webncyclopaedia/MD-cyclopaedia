@@ -34,11 +34,13 @@ Any loop that interleaves reads of layout properties (`offsetTop/Height/Width`, 
 
 Browsers batch layout work: reading a layout property on a clean tree is cheap, and writing invalidates the tree *lazily*. But the moment you **read** after having **written**, the engine must synchronously recompute styles and layout to answer the read — "forced synchronous layout". Interleaved read/write sequences recompute the full layout once per iteration instead of once per frame.
 
-The cost multiplies with tree size: each forced reflow is O(document). A 12-item loop on a 4,000-node page performs 12 full layouts per frame.
+> [!IMPORTANT]
+> The cost multiplies with tree size: each forced reflow is O(document). A 12-item loop on a 4,000-node page performs 12 full layouts per frame.
 
 ## 🔬 How we found it
 
-DevTools → Performance → record the interaction: look for the sawtooth of `Recalculate Style` + `Layout` pairs inside one frame; the "Layout triggered by" line names the exact read. Chrome also flags it in the console: `[Violation] Forced reflow while executing JavaScript took Nms`.
+DevTools → Performance → record the interaction: look for the sawtooth of `Recalculate Style` + `Layout` pairs inside one frame; the "Layout triggered by" line names the exact read. > [!TIP]
+> Chrome also flags it in the console: `[Violation] Forced reflow while executing JavaScript took Nms` — the frame is named for you.
 
 ## 🩹 The fix
 
