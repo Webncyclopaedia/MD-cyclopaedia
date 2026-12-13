@@ -29,7 +29,8 @@ Set-Cookie: session=abc123; Secure; HttpOnly
 
 ## 💡 The mechanics of the bug
 
-`SameSite` governs whether a cookie travels with cross-site requests. Chrome's default (since 2020) is `Lax`: cookies are sent for top-level navigations but **not** for subresource requests from a cross-site frame. An embedded app's API calls are exactly that — cross-site subresources — so the session cookie never leaves the iframe. Safari's ITP and Firefox's ETP go further and partition or block third-party storage outright.
+> [!IMPORTANT]
+> `SameSite` governs whether a cookie travels with cross-site requests. Chrome's default (since 2020) is `Lax`: cookies are sent for top-level navigations but **not** for subresource requests from a cross-site frame. An embedded app's API calls are exactly that — cross-site subresources — so the session cookie never leaves the iframe. Safari's ITP and Firefox's ETP go further and partition or block third-party storage outright.
 
 `SameSite=None; Secure` opts the cookie back in for embedding — with two hard requirements: the `Secure` flag (HTTPS only) and a browser still willing to store third-party cookies at all.
 
@@ -44,6 +45,9 @@ Set-Cookie: session=abc123; Secure; HttpOnly; SameSite=None; Partitioned
 ```
 
 - `SameSite=None; Secure` for cookies that must cross sites — and nothing else: `None` without `Secure` is rejected outright.
+
+> [!WARNING]
+> `SameSite=None` without `Secure` is rejected by the browser outright — the cookie is dropped entirely, not downgraded.
 - `Partitioned` (CHIPS) keeps the cookie working under third-party cookie blocking, scoped per top-level site — the durable answer for embeds.
 - Server-side: verify the embed's `Sec-Fetch-Site: cross-site` path is allowed by CSRF checks that assumed same-site.
 - Plan the fallback: for environments that block all third-party storage, token-in-URL handoff or a first-party proxy are the remaining options.
