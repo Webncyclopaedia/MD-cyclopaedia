@@ -12,7 +12,12 @@
 
 > **TL;DR:** "Tomorrow at 09:00" is a calendar statement; a `Date` is a moment. Adding 24 hours across a DST boundary lands an hour off the wall clock, and mixing a UTC server with local clients shifts the hour in the pipeline. The bug fires twice a year, in timezone bands, and is unreproducible on any other day. Cure: roll the calendar with `setDate`/`setHours` instead of millisecond arithmetic, keep one explicit timezone per field end to end, and materialize long-lived schedules with a timezone-aware scheduler.
 
+<details>
+<summary>🧾 Case background (click to expand)</summary>
+
 > A real-world case: a React reminder app. Users set a reminder for "tomorrow at 09:00". In late October (EU) and early November (US), every reminder scheduled for the DST transition morning fired **an hour late**. The scheduler code is deterministic; the calendar is not.
+
+</details>
 
 ## 🐛 Symptom
 
