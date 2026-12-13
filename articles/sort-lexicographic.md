@@ -3,6 +3,13 @@
 
 # 10 sorts before 2: the default sort is alphabetical
 
+| 🪪 Bug passport | |
+| :--- | :--- |
+| **Symptom** | Numeric columns sort wrong (`10` before `2`, `100` before `20`); the "newest first" toggle shows the oldest item |
+| **Environment** | Any JS table/list sorting values that are numbers stored as strings (CSV import, URL params, `input.value`) — or a comparator returning `NaN` |
+| **Root cause** | `sort()` without a comparator compares UTF-16 code units; a comparator returning `NaN` is treated as `0`, so the array is arbitrarily permuted with no error |
+| **Fix in one line** | Convert explicitly in the comparator (`Number(a) - Number(b)`); use `Intl.Collator({ numeric: true })` for codes; sort a copy of React state |
+
 > A real-world case: an internal React admin table. Sorting by an "invoice number" column produced: `1, 10, 100, 11, 12, 2, 20, 3…`. Everyone had "seen it before" — and it still shipped, because the column looked alphabetical on purpose and the bug only mattered once numbers exceeded 9.
 
 ## Symptom
