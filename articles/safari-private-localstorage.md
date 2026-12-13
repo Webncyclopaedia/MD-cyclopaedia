@@ -3,6 +3,13 @@
 
 # The basket that vanished: `localStorage` in Safari private mode
 
+| 🪪 Bug passport | |
+| :--- | :--- |
+| **Symptom** | In Safari private mode, every `setItem` throws `QuotaExceededError` from the first write; state changes after the throw never run |
+| **Environment** | Safari private browsing (and some MDM profiles): any code writing `localStorage` inside event handlers |
+| **Root cause** | Private browsing gives zero-quota ephemeral storage by design — writes throw synchronously, reads return null silently |
+| **Fix in one line** | A safe storage facade with in-memory fallback; state first, persist last — never depend on storage succeeding |
+
 > A real-world case: a Next.js store. A customer in Safari private mode adds three items to the basket, goes to another tab to check a promo code, comes back — the basket is empty. No error in the UI; a `QuotaExceededError` sits in the console from page load. The basket logic is "write every change to localStorage", and every write silently failed from the first click.
 
 ## Symptom
