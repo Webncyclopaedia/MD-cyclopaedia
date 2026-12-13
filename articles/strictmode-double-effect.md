@@ -30,6 +30,27 @@ useEffect(() => {
 
 React 18's `StrictMode` intentionally mounts → unmounts → remounts every component in development, to surface effects that are not resilient to remounting. Every effect setup runs twice.
 
+The map of the dev-only lifecycle:
+
+```text
+StrictMode mount (dev only)
+    │
+    ▼
+effect setup #1     → open socket A, subscribe listeners
+    │
+    ▼
+simulated unmount
+    │
+    ▼
+effect cleanup #1   → close ??? ← if this undoes something else,
+    │                              socket A lives on
+    ▼
+effect setup #2     → open socket B
+    │
+    ▼
+result: A + B both active        ← "everything happens twice"
+```
+
 ## 💡 The mechanics of the bug
 
 > [!IMPORTANT]
