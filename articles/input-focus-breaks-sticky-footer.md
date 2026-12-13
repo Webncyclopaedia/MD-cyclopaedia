@@ -40,6 +40,23 @@ This layout flaw triggers on any mobile view where an element is locked to the v
 
 The chain: tap input → virtual keyboard slides up → the browser window height shrinks by ~40% → the viewport boundary shifts upward → the sticky/fixed element repositions itself relative to the new boundary → the button blocks the user's field of view. While standard content flows naturally, any element anchored via bottom-0 or h-screen gets compressed into the remaining visible space.
 
+The map of the two viewport models:
+
+```text
+tap on an input → virtual keyboard slides up
+    │
+    ├── Android Chrome (Blink)
+    │       window height shrinks by ~40% + resize event fires
+    │       viewport boundary = top edge of the keyboard
+    │       sticky/fixed; bottom-0 re-anchors there
+    │       → the button blocks the form          ← the report
+    │
+    └── iOS Safari / WebKit
+            keyboard is an overlay, layout height unchanged
+            bottom-0 stays at the true page bottom
+            → nothing moves                       ← the expected behavior
+```
+
 ## 🧪 A false lead worth your time — so you don't waste your own
 
 > [!CAUTION]
