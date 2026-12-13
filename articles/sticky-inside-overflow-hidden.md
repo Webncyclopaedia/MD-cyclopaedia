@@ -12,7 +12,12 @@
 
 > **TL;DR:** `position: sticky` sticks relative to the nearest scrolling ancestor. An `overflow: hidden/auto/scroll` between the element and the page hijacks that context — and if that ancestor never scrolls, sticky has nothing to stick within and behaves like a static block (computed `position` stays `sticky` in DevTools, which proves nothing). Cure: `overflow: clip` clips without creating a scroll container, and sticky is bounded by its parent's box — keep the wrapper tall.
 
+<details>
+<summary>🧾 Case background (click to expand)</summary>
+
 > A real-world case: Vite + React admin, a table with a sticky column header (`position: sticky; top: 0`). It worked on the page it was built on. Then the card wrapper got `overflow: hidden` "to clip rounded corners" — and the header stopped sticking everywhere the card was used. The CSS said sticky; the layout said no.
+
+</details>
 
 ## 🐛 Symptom
 
