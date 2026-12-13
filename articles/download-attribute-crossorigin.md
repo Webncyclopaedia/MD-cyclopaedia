@@ -32,7 +32,8 @@ Cross-origin `href` + `download` attribute. Very common after moving static file
 
 The `download` attribute is a suggestion, and the spec lets the browser disregard it **for cross-origin URLs**: otherwise any page could "download" (i.e., drop files into the user's Downloads folder) content from any other site. Chrome honors cross-origin `download` only when the response carries a `Content-Disposition: attachment` header or the URL is same-origin; Safari is stricter still and additionally honors the filename only from that header.
 
-The attribute is not a command — it is a *hint scoped by origin*. The authority over "should this download" for cross-origin files belongs to the server, not to the page that links them.
+The attribute is not a command — it is a *hint scoped by origin*. > [!IMPORTANT]
+> The authority over "should this download" for cross-origin files belongs to the server, not to the page that links them.
 
 ## 🔬 How we found it
 
@@ -43,7 +44,8 @@ curl -sI https://cdn.example.com/report.pdf | grep -i content-disposition
 # (nothing)  ← no disposition header, so the browser treats it as navigation
 ```
 
-Click the link with the Network tab open: the request type is `document` (a navigation), not a fetch — the browser followed the link because nothing told it otherwise.
+> [!TIP]
+> Click the link with the Network tab open: the request type is `document` (a navigation), not a fetch — the browser followed the link because nothing told it otherwise.
 
 ## 🩹 The fix
 
