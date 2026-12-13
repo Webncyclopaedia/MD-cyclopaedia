@@ -10,6 +10,8 @@
 | **Root cause** | `Math.round` breaks ties toward `+∞`: half-cent refunds round toward zero, so charge and refund of the same amount don't cancel — one cent stays in the ledger |
 | **Fix in one line** | Money as integer minor units end to end; if a float must be rounded, use an explicit symmetric mode (half away from zero) |
 
+> **TL;DR:** `Math.round` breaks ties toward `+∞` — `Math.round(-0.5) === -0`. On signed money that's an asymmetry: a capture of a half cent takes one cent, a refund of the same half cent returns nothing, so the ledger quietly keeps a cent on every half-cent refund and the reconciliation delta grows one-directionally. Cure: store money as integer minor units and never round a float in the ledger; when a float is unavoidable, round with an explicit symmetric mode.
+
 > A real-world case: an internal payments back office (Vite + React on the front, a Node service and a Postgres ledger behind it). Merchants can issue full and partial refunds; the UI computes the refund amount and posts it. After two quarters the daily reconciliation report started showing a discrepancy against the PSP. Small — a few cents — but it only ever went **one way**: our ledger always claimed slightly more money than the provider did. And it grew.
 
 ## 🐛 Symptom
