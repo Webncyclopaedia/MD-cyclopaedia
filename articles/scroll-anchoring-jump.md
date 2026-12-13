@@ -3,6 +3,13 @@
 
 # The page that yanked itself up: scroll anchoring
 
+| 🪪 Bug passport | |
+| :--- | :--- |
+| **Symptom** | The viewport moves on its own while content above loads or collapses; the paragraph the user reads escapes under their finger |
+| **Environment** | Chrome/Firefox (scroll anchoring): lazy media without reserved dimensions, or dynamic insertions/collapses above the viewport |
+| **Root cause** | Anchoring compensates for layout changes above the viewport; with unsized media it over-corrects against intermediate zero-height layouts |
+| **Fix in one line** | Reserve space (`width`/`height` attributes or `aspect-ratio`); `overflow-anchor: none` on the changing subtree when sizing is impossible |
+
 > A real-world case: a Vite + React feed where images lazy-load without fixed dimensions. A user reads halfway down, the images above finish loading, and the page **yanks the viewport up** — the paragraph the user was reading jumps out from under their finger. It also fires the other way: an above-fold banner collapses, and everything shifts down mid-scroll.
 
 ## Symptom
