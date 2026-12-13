@@ -12,11 +12,11 @@
 
 > A real-world case: a Vite + React booking form. The user sees "01.03.2026" in the native date picker (their locale), the code reads `input.value` expecting that format, and `new Date(value)` returns `Invalid Date` — or silently builds the wrong moment. The UI shows one format, the payload carries another.
 
-## Symptom
+## 🐛 Symptom
 
 The displayed value and `input.value` never match in format: the browser renders the date per the user's locale ("01.03.2026", "3/1/26"), while `.value` is always `"2026-03-01"` — plain ISO, no locale, no time. Parsing code written against the visible format breaks for users in other locales; validation like `/^\d{2}\.\d{2}\.\d{4}$/` passes in Germany and fails everywhere else — or the reverse.
 
-## When it appears
+## ⚙️ When it appears
 
 ```tsx
 const raw = dateInput.value;          // "2026-03-01" — always
@@ -27,13 +27,13 @@ const parsed = new Date(raw);         // ← and this is a different trap entire
 
 Plus the empty-string case: a date field the user cleared reports `""`, not `null` — and `new Date("")` is `Invalid Date` while `Number("")` is `0`.
 
-## The mechanics of the bug
+## 💡 The mechanics of the bug
 
 The HTML spec defines the `date` input's *value* in the "local date string" format: `YYYY-MM-DD`, always, in every locale. The *display* format is chosen by the browser from the OS locale and is not readable from the DOM (there's no API for "what the user is looking at"). So any pipeline that mixes visible format and value format — copy/paste between fields, regex validation, string manipulation — has two different formats in play.
 
 And the value flows straight into `new Date(...)`: `"2026-03-01"` parses as **midnight UTC** (see the ISO-date article in this series), which is the second, timezone-shaped layer of the same lie.
 
-## How we found it
+## 🔬 How we found it
 
 ```js
 const input = document.querySelector('input[type="date"]');
@@ -42,7 +42,7 @@ input.checkValidity(); // true — even when your regex validation fails elsewhe
 new Date(input.value).getHours(); // locale-dependent: 2 in Berlin, 19 in New York (previous day)
 ```
 
-## The fix
+## 🩹 The fix
 
 Treat `input.value` as the canonical ISO string — don't parse it with `Date` for calendar use:
 
@@ -65,7 +65,7 @@ Empty string is a first-class state: treat `""` as "not chosen", not as a parse 
 
 ---
 
-## Takeaways (checklist)
+## ✅ Takeaways (checklist)
 
 1.  `<input type="date">.value` is always `YYYY-MM-DD` — the visible locale format is display-only and not readable.
 2.  Write validation and transforms against the canonical ISO form; never against what the user sees.
