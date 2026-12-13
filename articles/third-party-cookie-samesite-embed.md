@@ -3,6 +3,13 @@
 
 # The embed that logged everyone out: third-party cookies and SameSite
 
+| 🪪 Bug passport | |
+| :--- | :--- |
+| **Symptom** | Auth works on the standalone domain but fails inside cross-site iframes: API calls go out without the session cookie → 401 → login loop |
+| **Environment** | A session cookie consumed inside a cross-site `<iframe>` (embeds, widgets, payment frames, editors) |
+| **Root cause** | Cookies without `SameSite` default to `Lax` — cross-site subresource requests carry no cookie; Safari/Brave block or partition harder |
+| **Fix in one line** | `SameSite=None; Secure` (the pair is mandatory) + `Partitioned` (CHIPS) for durability under third-party blocking; plan a first-party fallback |
+
 > A real-world case: a SaaS dashboard embedded as an `<iframe>` inside customers' portals. One Monday, every embedded session broke at once: users could log in directly on the SaaS domain, but inside the iframe the auth cookie was simply never sent. The deploy was on the SaaS side; the cookie line changed by one attribute.
 
 ## Symptom
