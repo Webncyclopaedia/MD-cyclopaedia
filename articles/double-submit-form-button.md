@@ -12,7 +12,12 @@
 
 > **TL;DR:** A `<button>` inside a `<form>` is `type="submit"` by default: its `click` handler *and* the native form submission (which fires `onSubmit`) both run — so two handlers doing network work send two requests per click. Cure: one owner of submission (the form's `onSubmit` with `preventDefault`, or a `type="button"` click handler — never both), `type="button"` declared explicitly on every non-submitting button, and an idempotency key at the payment boundary as the seatbelt.
 
+<details>
+<summary>🧾 Case background (click to expand)</summary>
+
 > A real-world case: a Next.js checkout. The "Pay" button lives inside a `<form>`, and its `onClick` calls the payment API directly — without `preventDefault`. The user clicks once. The network tab shows **two** POSTs. Two charges, one click.
+
+</details>
 
 ## 🐛 Symptom
 
