@@ -65,7 +65,8 @@ What makes the aftermath messy:
 - **`position: fixed` elements stay pinned to the layout viewport**, not to what the user sees. A fixed bottom bar with the submit button ends up below the visible area.
 - **The zoom-out on blur is animated and independent of the scroll position.** If the user scrolled while zoomed, the page can settle a few dozen pixels off — the "stays shifted" complaint.
 
-This is not a bug in the app. It's a deliberate accessibility feature: the browser refuses to let you type into an unreadably small field. The mistake is on the design side — the design system chose 14px for form controls, and nobody checked it on a phone.
+> [!IMPORTANT]
+> This is not a bug in the app. It's a deliberate accessibility feature: the browser refuses to let you type into an unreadably small field. The mistake is on the design side — the design system chose 14px for form controls, and nobody checked it on a phone.
 
 ## ⚠️ The "fix" that breaks the site for real users
 
@@ -76,7 +77,8 @@ The answer you'll find in the first ten search results:
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 ```
 
-It looks like a one-line fix, and on some iOS versions it even works. But:
+> [!CAUTION]
+> It looks like a one-line fix, and on some iOS versions it even works. But:
 
 - **It disables pinch-zoom for everyone.** That is a WCAG 1.4.4 ("Resize text") failure — people who need to magnify the page can no longer do it. Lighthouse and most accessibility audits flag it as a blocking issue.
 - **Apple has been ignoring these flags since iOS 10.** `user-scalable=no` is not honoured any more; the site owner doesn't get to decide that. So the "fix" is unreliable *and* harmful.
@@ -99,7 +101,8 @@ visualViewport.scale;
 
 The control experiment that closed it: bump the field to `font-size: 16px` in DevTools, blur, tap again — no zoom. Cause confirmed, not guessed.
 
-A useful habit: when a bug is described as "the page jumps / gets huge / goes off-screen", check `visualViewport` before touching CSS. `window.innerWidth` will happily tell you everything is normal while the user is staring at a magnified fragment of the page.
+> [!TIP]
+> Useful habit: when a bug is described as "the page jumps / gets huge / goes off-screen", check `visualViewport` before touching CSS. `window.innerWidth` will happily tell you everything is normal while the user is staring at a magnified fragment of the page.
 
 ## 🩹 The fix
 
