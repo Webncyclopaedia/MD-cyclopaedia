@@ -26,6 +26,30 @@
 
 Any video meant to start without a user gesture on iOS: hero loops, animated explainers, carousel slides with video. The video element may also be re-created on route change — the rejection repeats for each mount.
 
+The map of the autoplay decision on iOS:
+
+```text
+page loads, <video autoplay> mounts
+    │
+    ▼
+iOS checks the request
+    │
+    ├── muted attribute present?
+    │     └─ no → autoplay refused     ← the default <video autoplay>
+    │
+    ├── playsinline attribute present?
+    │     └─ no → inline playback refused (wants fullscreen, needs a gesture)
+    │
+    └── Low Power Mode on?
+          └─ yes → autoplay refused entirely, even muted
+    │
+    ▼
+play() rejects: NotAllowedError       ← poster frame frozen
+    │
+    ▼
+fallback: tap-to-play affordance      ← the cure
+```
+
 ## 💡 The mechanics of the bug
 
 iOS will not start media playback with sound without a user gesture — a deliberate policy against surprise audio and battery burn (and against cellular data waste). The rules, in practice:
