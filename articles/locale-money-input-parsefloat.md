@@ -68,7 +68,8 @@ new Intl.NumberFormat("ar-EG").format(1234.56); // "١٬٢٣٤٫٥٦"
 Number("١٢٣");                                   // NaN — JS only parses ASCII digits
 ```
 
-`formatToParts` exists precisely because the formatted string cannot be reliably taken apart again. If your code does `format()` → store → `parse()`, you have built a lossy round trip and called it a data flow.
+> [!IMPORTANT]
+> `formatToParts` exists precisely because the formatted string cannot be reliably taken apart again. If your code does `format()` → store → `parse()`, you have built a lossy round trip and called it a data flow.
 
 ### 2. `parseFloat` understands exactly one number format
 
@@ -91,7 +92,8 @@ Number("1 234,56"); // NaN
 Number("");         // 0    ← the silent zero
 ```
 
-That last one is the second half of the trap: `Number("")` is `0`, not `NaN`. Any code path where the string ends up empty — a cleared field, a rejected value, a sanitised input — produces a valid, positive-looking, zero amount.
+> [!WARNING]
+> That last one is the second half of the trap: `Number("")` is `0`, not `NaN`. Any code path where the string ends up empty — a cleared field, a rejected value, a sanitised input — produces a valid, positive-looking, zero amount.
 
 ### 3. `<input type="number">` silently deletes what it can't parse
 
@@ -210,7 +212,9 @@ The important part is the last two lines: **`null`, not `0`**. `Number("")` retu
 Two more rules that fintech products learn the hard way:
 
 - **Use `type="text"` with `inputMode="decimal"`.** You get the numeric keyboard without the sanitisation that silently empties the field.
-- **Echo the parsed amount back before committing.** A confirm step that renders "You are about to charge **€1.234,56**" from the canonical minor units catches the entire class of bug — the user sees the number the system will use, not the string they typed.
+
+> [!TIP]
+> Echo the parsed amount back before committing. A confirm step that renders "You are about to charge **€1.234,56**" from the canonical minor units catches the entire class of bug — the user sees the number the system will use, not the string they typed.
 
 On the server side, add a cheap invariant: an invoice amount more than, say, 10× off from the client's contract or the previous invoice should be rejected or flagged, not silently accepted. Validation that only checks `amount > 0` validates the type, not the intent.
 
