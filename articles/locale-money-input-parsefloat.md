@@ -12,7 +12,12 @@
 
 > **TL;DR:** `Intl.NumberFormat` output is a presentation, not a number: `parseFloat("1.234,56")` returns `1.234` — a plausible float that is 1000× too small, with no error anywhere. `Number("") === 0` and `<input type="number">` silently emptying itself complete the trap. Cure: never round-trip formatted text — keep minor units in state, raw text in the field, formatted string only at render time; parse with locale separators from `formatToParts` and reject (`null`) what doesn't parse.
 
+<details>
+<summary>🧾 Case background (click to expand)</summary>
+
 > A real-world case: a billing back office (Vite + React), desktop. Finance teams create custom invoices: pick a client, type the amount, confirm. The amount field is pre-filled with the client's previous invoice, formatted for their locale — `1.234,56` in Germany, `1,234.56` in the US. Some invoices came out exactly 1000× too small. No error, no warning, no failed request. The first symptom was a revenue report three weeks later.
+
+</details>
 
 ## 🐛 Symptom
 
