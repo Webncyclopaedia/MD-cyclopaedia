@@ -30,9 +30,11 @@ Any optional field built conditionally (`obj.x = maybeUndefined`), spreads of pa
 
 ## 💡 The mechanics of the bug
 
-`JSON.stringify` **omits** `undefined`: as an object property value (dropped), as an array element (becomes `null` — inconsistent with objects!), and it is the reason `JSON.stringify({ a: () => {} })` returns `'{}'`. The asymmetry between objects and arrays is the spec, not a bug — but it means "the field is missing" and "the field is undefined" and "the field is null" are three different wire states.
+`JSON.stringify` **omits** `undefined`: as an object property value (dropped), as an array element (becomes `null` — inconsistent with objects!), and it is the reason `JSON.stringify({ a: () => {} })` returns `'{}'`. > [!NOTE]
+> The asymmetry between objects and arrays is the spec, not a bug — but it means "the field is missing" and "the field is undefined" and "the field is null" are three different wire states.
 
-Servers interpret a missing key as "no change" (PATCH semantics) — so an intended "clear the field" became "keep the old value".
+> [!IMPORTANT]
+> Servers interpret a missing key as "no change" (PATCH semantics) — so an intended "clear the field" became "keep the old value".
 
 ## 🔬 How we found it
 
