@@ -41,6 +41,28 @@ Three systems fight for the same scroll position:
 
 The `popstate`/`pageshow`-shaped signals exist, but most routers' "scroll to top on navigation" runs for *all* navigations, Back included — that's the "fixed forward, broke back" shape.
 
+The map of the tug-of-war:
+
+```text
+user scrolls catalog to item #400
+    │
+    ▼
+clicks an item → PUSH navigation
+    │
+    ▼
+router: window.scrollTo(0, 0) on EVERY route change
+    │
+    ▼
+Back → POP navigation
+    │
+    ├─ browser tries to restore the entry's scroll
+    ├─ router's scrollTo(0,0) fires too      ← fights the restore
+    └─ content hasn't rendered its height yet → restore lands wrong
+    │
+    ▼
+catalog opens at the top     ← or mid-page on Forward, depending on who won
+```
+
 ## 🔬 How we found it
 
 ```js
