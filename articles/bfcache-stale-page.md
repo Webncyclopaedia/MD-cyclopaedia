@@ -26,6 +26,26 @@ Any form + Back/Forward navigation flow. Most visible after destructive actions 
 
 Browsers freeze a fully loaded page in memory when you navigate away, so Back/Forward restores it in milliseconds. JavaScript execution pauses, but DOM and JS heap survive intact. On restore, no `load` event, no `DOMContentLoaded` — the page simply resumes; only `pageshow` (with `persisted: true`) fires.
 
+The map of the resurrection:
+
+```text
+user is on the settings page, edits email
+    │
+    ▼
+navigates away → browser FREEZES the page into memory
+    │                                  (DOM, JS heap, scroll, form state)
+    ▼
+user saves the email, comes back via Back/Forward
+    │
+    ▼
+page RESUMES from memory: no load event, no fetch
+    │
+    ├─ only signal: pageshow { persisted: true }
+    │
+    ▼
+UI shows the pre-save state            ← "the old email"
+```
+
 The cache is intentionally aggressive, and it works *for* users — instant back-navigation is a feature. It betrays the app when the page's correctness depends on fresh server data at resume time: bfcache has no idea the email changed, the session ended, or the order was cancelled.
 
 Certain things opt pages **out** of bfcache (unloading fetches, `Cache-Control: no-store` on the main document in some engines, WebSocket misuse, `beforeunload` handlers), which is why some pages *do* refetch and their developers "never see the bug".
