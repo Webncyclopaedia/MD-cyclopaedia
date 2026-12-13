@@ -29,6 +29,28 @@ function addToBasket(item: Item) {
 }
 ```
 
+The map of the handler that dies at line three:
+
+```text
+private mode: storage quota = 0
+    │
+    ▼
+addToBasket runs
+    │
+    ▼
+basket.push(item)          → memory state updates
+    │
+    ▼
+localStorage.setItem(...)  → QuotaExceededError THROWN
+    │
+    ├─ toast.success        ← never runs
+    ├─ analytics.track      ← never runs
+    └─ UI re-render?        ← depends on where the state lives
+    │
+    ▼
+user sees nothing happen    ← the "vanished" basket
+```
+
 The console at page load already shows the failed write from the hydration read-modify-write. Users hit it in Safari private mode; some enterprise MDM profiles produce the same error.
 
 ## 💡 The mechanics of the bug
