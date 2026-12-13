@@ -10,6 +10,8 @@
 | **Root cause** | Scroll ownership is split; "scrollTo(0,0) on every navigation" fires on Back too, and a restored scroll lands before content has height |
 | **Fix in one line** | Branch on PUSH vs POP; `history.scrollRestoration = "manual"`; remember position per history key; restore after the content has height |
 
+> **TL;DR:** Three systems fight for one scroll position: the browser's per-entry restoration, the router's `scrollTo` on navigation, and async content that grows under the restored scroll. "Scroll to top on every navigation" breaks Back; "restore always" breaks forward. Cure: branch on PUSH (go to top, after first paint) vs POP (restore the saved position for that history key), set `scrollRestoration = "manual"`, and re-apply after the data resolves — or reserve the expected height.
+
 > A real-world case: a Vite + React SPA. The user scrolls a long catalog to item #400, opens the product page, presses Back — and lands on the catalog **at the top**.
 
 ## 🐛 Symptom
