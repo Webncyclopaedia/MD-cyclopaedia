@@ -29,6 +29,24 @@ toast.success("Import complete"); // ← fires immediately
 
 `forEach`, `map`, `filter`, `reduce` accept a callback and **discard its return value**. An `async` callback returns a promise; `forEach` ignores it, so the loop is done the moment the callbacks are *started*.
 
+The map of the unawaited loop:
+
+```text
+rows.forEach(async (row) => { await saveRow(row) })
+    │
+    ▼
+callback starts → hits await → suspends THE CALLBACK ONLY
+    │
+    ▼
+forEach discards the returned promise → the loop is "done"
+    │
+    ▼
+toast.success fires immediately          ← before the first save settles
+    │
+    ▼
+saves complete later, all at once        ← or after the user left
+```
+
 ## 💡 The mechanics of the bug
 
 > [!IMPORTANT]
