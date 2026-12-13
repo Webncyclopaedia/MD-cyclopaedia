@@ -12,7 +12,12 @@
 
 > **TL;DR:** `1,299` is genuinely ambiguous — one separator followed by three digits carries no evidence of whether the separator groups or decimates. A heuristic that guesses produced valid-looking, positive, ÷1000 prices that sailed through `> 0` validation and into the ranking widget. Cure: take the convention from the feed contract (per-merchant locale / separators via `Intl`), detect the ambiguity signature `\d+[.,]\d{3}$` and refuse — quarantine the row, don't guess; verify every parse with a digit-fingerprint round trip.
 
+<details>
+<summary>🧾 Case background (click to expand)</summary>
+
 > A real-world case: a price-comparison aggregator that ingests merchant feeds (CSV and JSON) from about forty shops across Germany, the US, Switzerland, France and India. A single `parsePrice()` helper turned every price string into cents. It had one heuristic: *"if the string has both `,` and `.`, the rightmost one is the decimal separator."* It worked for a year. Then a merchant started shipping whole-euro prices without cents — and 4,000 products in our catalogue went on sale for about a euro.
+
+</details>
 
 ## 🐛 Symptom
 
