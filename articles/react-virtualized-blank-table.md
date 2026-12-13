@@ -3,6 +3,13 @@
 
 # The virtualized table that rendered nothing: `AutoSizer`, `height: 0` and the percentage chain
 
+| 🪪 Bug passport | |
+| :--- | :--- |
+| **Symptom** | The table renders nothing (no rows, sometimes no header), no errors anywhere; resizing the window sometimes fixes it |
+| **Environment** | `react-virtualized` (`AutoSizer` + `Table`) moved onto a page whose height chain of percentages ends in `auto` |
+| **Root cause** | `AutoSizer` measures its parent; a parent with `flex: 1` inside an indefinite height resolves to `0`, and `Table height={0}` renders zero rows — silently |
+| **Fix in one line** | A definite height chain from the root (`html, body, #root { height: 100% }`) + `min-height: 0` on the flex item + a `height === 0` guard |
+
 > A real-world case: an internal ops dashboard (Vite + React + `react-virtualized`). A table of several thousand orders, virtualized so the browser survives. It worked on the "Orders" page. Then the same component was dropped into a new "Reports" page — and rendered **nothing**: no rows, no scrollbar, sometimes not even the header. No error, no warning, no console message. The data was there. The DOM was empty.
 
 ## Symptom
