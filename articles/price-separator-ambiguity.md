@@ -63,6 +63,28 @@ The trigger combination:
 3. **The feed omits cents for whole amounts.** Cents are the thing that disambiguates: `1,299.00` has two separators, so the heuristic has something to work with.
 4. **The currency has two decimals**, so `1.299` cannot legitimately mean "one and 299 thousandths" — but the parser has no access to that rule at that point.
 
+The map of a guess that looked like data:
+
+```text
+merchant feed: 1,299   (whole euros, one separator, no cents)
+    │
+    ▼
+parsePrice heuristic: "the rightmost separator is decimal"
+    │
+    ▼
+only one separator → nothing to compare → GUESS: comma = decimal
+                                          (the string has no evidence)
+    │
+    ▼
+Number("1.299") → 1.299 → ×100 → 130 cents   valid, positive, well-formed
+    │
+    ▼
+validation price_minor > 0 → passes          ← nothing downstream suspects
+    │
+    ▼
+ranking widget: €1.30 is the lowest price    ← 4,000 SKUs promoted
+```
+
 Take away any one of the four and nothing breaks. That's why it shipped: `1,299.00` is what every fixture in the test suite looked like.
 
 ## 💡 The mechanics of the bug
