@@ -27,6 +27,24 @@ if (featured) { applyFilter(); }           // always true
 
 Also: `Boolean(localStorage.getItem("darkMode"))` — `"false"` is `true`. And `!!props.value` where value came from an attribute — attributes are strings.
 
+The map of the inverted toggle:
+
+```text
+URL: ?featured=false
+    │
+    ▼
+params.get("featured") → "false"      (a four-character string)
+    │
+    ▼
+if (featured) → truthy → applyFilter()
+    │
+    ▼
+user turned the filter OFF → it is ON     ← inverted, no error anywhere
+    │
+    ▼
+only removing the param (null → falsy) turns it off
+```
+
 ## 💡 The mechanics of the bug
 
 JavaScript has exactly six falsy values: `false, 0, "", null, undefined, NaN`. The string `"false"` is not one of them — it's a four-character non-empty string, as truthy as `"yes"`. There's no implicit conversion from string to boolean by content; string→boolean is "is it non-empty", full stop.
