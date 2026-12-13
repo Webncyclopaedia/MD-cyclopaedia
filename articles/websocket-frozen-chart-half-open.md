@@ -12,7 +12,7 @@
 
 > A real-world case: a trading dashboard (Vite + React + a candlestick chart) streaming live trades over WebSocket. Desktop, office network, behind a load balancer. Users reported "the chart is frozen" — the last candle stops moving, the price in the header goes stale, but the page is alive: buttons work, navigation works, no error toast, no reconnect. Refreshing fixes it instantly. It happens after a few minutes of sitting on the page, and always on the same floor of the building.
 
-## Symptom
+## 🐛 Symptom
 
 Three properties made this one expensive to diagnose:
 
@@ -22,7 +22,7 @@ Three properties made this one expensive to diagnose:
 
 The tell that eventually cracked it: the freeze always came after roughly a minute of **inactivity**. Active traders rarely saw it. People who left the tab open and came back to it saw it every time.
 
-## When it appears
+## ⚙️ When it appears
 
 The feed hook was the obvious, reasonable implementation:
 
@@ -51,7 +51,7 @@ The trigger combination:
 3.  **A client that only reacts to `onclose`**;
 4.  **No heartbeat**, so the client never notices the peer is gone.
 
-## The mechanics of the bug
+## 💡 The mechanics of the bug
 
 ### What actually happens on the wire
 
@@ -80,7 +80,7 @@ The rule of thumb: **if your connection can be idle for longer than 60 seconds, 
 
 `localhost` has no load balancer, no NAT, no idle timeout, and the developer is usually interacting with the page, which keeps traffic flowing. The bug is created by the deployment topology, not by the code.
 
-## How we found it
+## 🔬 How we found it
 
 The decisive measurement is not "is it connected" but "when did we last hear from it":
 
@@ -102,7 +102,7 @@ and wait. No reply, no close, no error. The socket was a corpse that hadn't been
 
 Two more confirmations: the same page on a connection with no proxy in between never froze, and the server logs showed the session ending at exactly 60 seconds after the last client frame.
 
-## The fix
+## 🩹 The fix
 
 A connection needs **two** independent mechanisms, and most codebases have zero:
 
@@ -213,7 +213,7 @@ And when a late trade lands in a candle that's already drawn, that historical ca
 
 A stale indicator is cheap insurance: if `Date.now() - lastSeen > 5_000`, dim the series and show "delayed". The user stops trusting a frozen chart the moment it admits it's frozen.
 
-## Neighbouring traps in the same feed
+## 🕵️ Neighbouring traps in the same feed
 
 - **Duplicate replay after reconnect.** Resubscribing without `since` sends the last N trades again, and an accumulator that adds volumes double-counts them. Dedupe by trade id or sequence number — never by timestamp.
 - **A gap rendered as "no trades".** If the server skips `seq` 41–60, the chart shows a quiet period instead of missing data. Compare sequence numbers on every message and refill from a REST snapshot.
@@ -224,7 +224,7 @@ A stale indicator is cheap insurance: if `Date.now() - lastSeen > 5_000`, dim th
 
 ---
 
-## Takeaways (checklist)
+## ✅ Takeaways (checklist)
 
 1.  **`readyState === OPEN` is a local flag, not proof of life.** A half-open TCP connection looks open forever and never fires `onclose`.
 2.  **Idle connections get reaped silently** — 60s is the common default for proxies and load balancers. Any feed that can be quiet for a minute needs a heartbeat.
