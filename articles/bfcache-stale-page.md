@@ -12,15 +12,15 @@
 
 > A real-world case: a React settings page. The user edits their email, hits Save, presses Back to the list, then Forward to return — and the settings page shows the **old email**. Sometimes pressing Back after logging out shows the logged-in dashboard for a second. Everyone blames caching headers; the cache headers are fine.
 
-## Symptom
+## 🐛 Symptom
 
 Navigating back (or forward) instantly restores a full page — including scroll position, form contents and component state — without a network request. The restored page can be stale by one action: edits made before leaving are invisible after returning. The Network tab shows **no request at all** on Back/Forward, so "check what the server returned" leads nowhere — the server was never asked.
 
-## When it appears
+## ⚙️ When it appears
 
 Any form + Back/Forward navigation flow. Most visible after destructive actions (logout, delete, checkout completion) where going Back resurrects a page that should be gone. The Network tab silence is the fingerprint: `pageshow` with `event.persisted === true` means the page came from the **back/forward cache (bfcache)**, not the network.
 
-## The mechanics of the bug
+## 💡 The mechanics of the bug
 
 Browsers freeze a fully loaded page in memory when you navigate away, so Back/Forward restores it in milliseconds. JavaScript execution pauses, but DOM and JS heap survive intact. On restore, no `load` event, no `DOMContentLoaded` — the page simply resumes; only `pageshow` (with `persisted: true`) fires.
 
@@ -28,7 +28,7 @@ The cache is intentionally aggressive, and it works *for* users — instant back
 
 Certain things opt pages **out** of bfcache (unloading fetches, `Cache-Control: no-store` on the main document in some engines, WebSocket misuse, `beforeunload` handlers), which is why some pages *do* refetch and their developers "never see the bug".
 
-## How we found it
+## 🔬 How we found it
 
 ```js
 window.addEventListener("pageshow", (e) => console.log("pageshow", e.persisted));
@@ -37,7 +37,7 @@ window.addEventListener("pageshow", (e) => console.log("pageshow", e.persisted))
 
 Network tab during Back: zero requests. The page resumed; nothing was fetched.
 
-## The fix
+## 🩹 The fix
 
 Re-sync on restore, not on load:
 
@@ -59,7 +59,7 @@ Fix the page *state* rather than fighting the cache: derive critical UI from dat
 
 ---
 
-## Takeaways (checklist)
+## ✅ Takeaways (checklist)
 
 1.  Back/Forward can restore the page from memory with zero network requests — bfcache, by design.
 2.  The only signal of a restore is `pageshow` with `event.persisted === true`; hook it to revalidate critical state.
