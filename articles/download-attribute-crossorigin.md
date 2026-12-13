@@ -12,11 +12,11 @@
 
 > A real-world case: a Next.js site with "Download report (PDF)" links pointing to a CDN. On desktop Chrome — clicking navigates to the PDF in a new tab instead of downloading. The `download` attribute is right there in the markup. On Safari it doesn't even open; it just re-loads the page. Files hosted on the same origin download perfectly.
 
-## Symptom
+## 🐛 Symptom
 
 `<a href="https://cdn.example.com/report.pdf" download="report.pdf">` ignores `download`: the browser navigates to the file (or previews it) instead of saving it. Chrome ignores the *suggested filename*; Safari ignores the whole attribute. Same-origin links with the same markup work.
 
-## When it appears
+## ⚙️ When it appears
 
 ```tsx
 <a href={`https://cdn.example.com/${report.key}`} download={report.name}>
@@ -26,13 +26,13 @@
 
 Cross-origin `href` + `download` attribute. Very common after moving static files to a CDN or an object storage bucket on another domain — the attribute worked in staging (same origin) and silently stopped mattering in production.
 
-## The mechanics of the bug
+## 💡 The mechanics of the bug
 
 The `download` attribute is a suggestion, and the spec lets the browser disregard it **for cross-origin URLs**: otherwise any page could "download" (i.e., drop files into the user's Downloads folder) content from any other site. Chrome honors cross-origin `download` only when the response carries a `Content-Disposition: attachment` header or the URL is same-origin; Safari is stricter still and additionally honors the filename only from that header.
 
 The attribute is not a command — it is a *hint scoped by origin*. The authority over "should this download" for cross-origin files belongs to the server, not to the page that links them.
 
-## How we found it
+## 🔬 How we found it
 
 Inspect the response headers of the CDN URL:
 
@@ -43,7 +43,7 @@ curl -sI https://cdn.example.com/report.pdf | grep -i content-disposition
 
 Click the link with the Network tab open: the request type is `document` (a navigation), not a fetch — the browser followed the link because nothing told it otherwise.
 
-## The fix
+## 🩹 The fix
 
 Set the header at the source — the only cross-origin-correct answer:
 
@@ -74,7 +74,7 @@ URL.revokeObjectURL(url);
 
 ---
 
-## Takeaways (checklist)
+## ✅ Takeaways (checklist)
 
 1.  `download` is a same-origin-scoped hint: cross-origin, the server's `Content-Disposition: attachment` decides, not your attribute.
 2.  Safari is the strictest — use it as the canary for download links, not Chrome.
