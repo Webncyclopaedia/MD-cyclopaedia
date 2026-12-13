@@ -39,11 +39,13 @@ Debounce protects the *server* from a request per keystroke. It does nothing abo
 
 HTTP has no ordering guarantee between concurrent requests: a request fired earlier can be routed slower, retried by an intermediary, or simply answered later. Two requests in flight means two futures racing, and `setResults` happily applies whichever resolves last.
 
-The bug needs three conditions, and any search box has all three: overlapping requests, network jitter, and a state setter that trusts arrival order. As traffic grows, the window widens — the "works on my machine" phase lasts exactly until the first latency spike.
+> [!IMPORTANT]
+> The bug needs three conditions, and any search box has all three: overlapping requests, network jitter, and a state setter that trusts arrival order. As traffic grows, the window widens — the "works on my machine" phase lasts exactly until the first latency spike.
 
 ## 🔬 How we found it
 
-In the Network tab, sort requests by "Waterfall" while typing: an older request (the `note` one) completes *after* the newer (`notebook`). In the console, log both the query and the payload length at `setResults` time — the mismatch is visible on the spot.
+> [!TIP]
+> In the Network tab, sort requests by "Waterfall" while typing: an older request (the `note` one) completes *after* the newer (`notebook`). In the console, log both the query and the payload length at `setResults` time — the mismatch is visible on the spot.
 
 ## 🩹 The fix
 
