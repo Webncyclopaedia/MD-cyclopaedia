@@ -3,6 +3,13 @@
 
 # "1,299" became €1.30: one separator, no locale, and a parser that guessed
 
+| 🪪 Bug passport | |
+| :--- | :--- |
+| **Symptom** | Whole-euro prices ≥1000 parsed exactly ÷1000 (€1,299 → €1.30); prices with cents fine; only feeds without decimals affected |
+| **Environment** | Merchant feed ingestion (CSV/JSON) parsed by a locale-less heuristic `parsePrice()`; a new feed shipping whole amounts without cents |
+| **Root cause** | One separator + three digits (`1,299`) carries no evidence of its convention — the heuristic guessed and `Number()` accepted the plausible wrong answer |
+| **Fix in one line** | Locale from the feed config, not from the string; parse via `Intl` separators; return `ambiguous` + quarantine instead of guessing |
+
 > A real-world case: a price-comparison aggregator that ingests merchant feeds (CSV and JSON) from about forty shops across Germany, the US, Switzerland, France and India. A single `parsePrice()` helper turned every price string into cents. It had one heuristic: *"if the string has both `,` and `.`, the rightmost one is the decimal separator."* It worked for a year. Then a merchant started shipping whole-euro prices without cents — and 4,000 products in our catalogue went on sale for about a euro.
 
 ## Symptom
