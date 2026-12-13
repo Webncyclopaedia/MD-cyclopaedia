@@ -3,6 +3,13 @@
 
 # The booking that jumped a day back: `new Date("2026-03-01")` is not the date you think
 
+| 🪪 Bug passport | |
+| :--- | :--- |
+| **Symptom** | A picked date comes back as the day before — on the page only (west of UTC) or in the stored value (east of UTC); data/logs elsewhere look correct |
+| **Environment** | A calendar date passed through `Date`: `new Date("2026-03-01")` + local getters, or a local-midnight `Date` + `toISOString()` on save |
+| **Root cause** | A `Date` is a moment, not a day: date-only strings parse as midnight UTC, and any silent UTC↔local switch crosses the calendar day boundary for users offset from UTC |
+| **Fix in one line** | Keep calendar dates as `YYYY-MM-DD` strings end to end; if a `Date` is forced, build it from parts at local noon; one explicit timezone everywhere |
+
 > A real-world case: a Vite + React booking app. The user picks **March 1** on the calendar. The server stores the clean string `"2026-03-01"`. The confirmation page shows... **February 28**. The database is correct. The network response is correct. Only the rendered page is wrong — and only for some users, in some parts of the world.
 
 ## Symptom
