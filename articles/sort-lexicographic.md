@@ -32,7 +32,8 @@ Numbers stored as strings (CSV import, URL params, `input.value`) plus a compara
 
 `Array.prototype.sort()` without a comparator converts every element to a string and compares UTF-16 code units: `"10" < "2"` because `"1"` is before `"2"`. With a comparator, `localeCompare` applies language rules that also have no notion of magnitude — `"10"` still sorts before `"2"`.
 
-The comparison contract requires the callback to return negative/zero/positive for a/b. Returning `a.invoice - b.invoice` on strings yields `NaN` for every pair; per spec, `NaN` is treated as `0`, so the sort becomes a no-op with an arbitrary (implementation-defined) permutation — which is why it sometimes *looks* right on small arrays.
+> [!IMPORTANT]
+> The comparison contract requires the callback to return negative/zero/positive for a/b. Returning `a.invoice - b.invoice` on strings yields `NaN` for every pair; per spec, `NaN` is treated as `0`, so the sort becomes a no-op with an arbitrary (implementation-defined) permutation — which is why it sometimes *looks* right on small arrays.
 
 ## 🔬 How we found it
 
@@ -42,7 +43,8 @@ The comparison contract requires the callback to return negative/zero/positive f
 ["2", "10", "1"].sort((a, b) => Number(a) - Number(b)); // ["1", "2", "10"]
 ```
 
-The second line is the trap: no error, no warning, same array in, "sorted" array out.
+> [!TIP]
+> The second line is the trap: no error, no warning, same array in, "sorted" array out. Always test a comparator with `["2", "10", "1"]` — three values that expose both the string-sort and the NaN failure modes.
 
 ## 🩹 The fix
 
