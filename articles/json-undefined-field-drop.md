@@ -12,11 +12,11 @@
 
 > A real-world case: a Vite + React settings form. An optional field ("middle name") was `undefined` when the user didn't fill it. The PATCH body sent it as `{"middleName": undefined}` in the console log — but the wire payload **lacked the key entirely**. The server's "clear this field" contract used explicit `null`… and the field silently kept its old value after an "update". The UI showed the new empty value; the DB disagreed.
 
-## Symptom
+## 🐛 Symptom
 
 Keys whose value is `undefined` are absent from the serialized JSON — not `null`, absent. Logs (which print objects with the key visible) disagree with the payload (which has no key). After an update request, fields the UI cleared revert on reload.
 
-## When it appears
+## ⚙️ When it appears
 
 ```ts
 const payload = { firstName: "Anna", middleName: undefined };
@@ -26,13 +26,13 @@ console.log(payload);         // { firstName: "Anna", middleName: undefined }
 
 Any optional field built conditionally (`obj.x = maybeUndefined`), spreads of partially-defined objects, or `?` chains that yield `undefined`.
 
-## The mechanics of the bug
+## 💡 The mechanics of the bug
 
 `JSON.stringify` **omits** `undefined`: as an object property value (dropped), as an array element (becomes `null` — inconsistent with objects!), and it is the reason `JSON.stringify({ a: () => {} })` returns `'{}'`. The asymmetry between objects and arrays is the spec, not a bug — but it means "the field is missing" and "the field is undefined" and "the field is null" are three different wire states.
 
 Servers interpret a missing key as "no change" (PATCH semantics) — so an intended "clear the field" became "keep the old value".
 
-## How we found it
+## 🔬 How we found it
 
 Compare the parsed wire body with the in-memory object:
 
@@ -44,7 +44,7 @@ JSON.parse(body).hasOwnProperty("middleName"); // false — key is gone
 
 The difference between those two lines is the whole bug.
 
-## The fix
+## 🩹 The fix
 
 Normalize before serializing — decide explicitly between "omit", "null" and "default":
 
@@ -61,7 +61,7 @@ TypeScript helps here: `exactOptionalPropertyTypes` distinguishes `field: string
 
 ---
 
-## Takeaways (checklist)
+## ✅ Takeaways (checklist)
 
 1.  `JSON.stringify` drops `undefined` object values (but keeps them as `null` in arrays) — the log lies about the wire.
 2.  Missing key vs `null` vs `undefined` are three different states on the wire; the API contract must say which one means "clear".
