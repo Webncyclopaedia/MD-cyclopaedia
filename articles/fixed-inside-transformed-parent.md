@@ -3,6 +3,13 @@
 
 # The modal that scrolled away: `position: fixed` inside a transformed ancestor
 
+| 🪪 Bug passport | |
+| :--- | :--- |
+| **Symptom** | A `position: fixed` modal covers the card instead of the viewport and scrolls away with the page — intermittently, depending on hover |
+| **Environment** | Any browser: a fixed modal nested inside an ancestor with `transform` (also `filter`, `backdrop-filter`, `perspective`, `will-change`, `contain: paint`) |
+| **Root cause** | A transformed ancestor becomes the containing block for `fixed` descendants — `fixed` is viewport-relative only until then |
+| **Fix in one line** | Render overlays into `document.body` via `createPortal`; keep animations off ancestors of fixed elements |
+
 > A real-world case: Vite + React marketing site, desktop. A product card has a subtle hover scale. Inside the card there is a "Details" button that opens a full-screen modal with `position: fixed; inset: 0`. On the first card it covers the viewport. On the second — it renders as a small box floating where the card is, scrolling away with the page. Same component, same CSS, different behaviour.
 
 ## Symptom
