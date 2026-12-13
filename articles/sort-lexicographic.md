@@ -12,11 +12,11 @@
 
 > A real-world case: an internal React admin table. Sorting by an "invoice number" column produced: `1, 10, 100, 11, 12, 2, 20, 3…`. Everyone had "seen it before" — and it still shipped, because the column looked alphabetical on purpose and the bug only mattered once numbers exceeded 9.
 
-## Symptom
+## 🐛 Symptom
 
 Numeric columns sort wrong: `10` before `2`, `100` before `20`, dates as strings land `1.10.2025` before `1.2.2025`. No error; the data is simply in the wrong order, and the "newest first" toggle shows the oldest item on top.
 
-## When it appears
+## ⚙️ When it appears
 
 ```ts
 rows.sort((a, b) => a.invoice - b.invoice); // ✗ NaN — a.invoice is a string
@@ -26,13 +26,13 @@ rows.sort((a, b) => String(a.invoice).localeCompare(String(b.invoice))); // ✗
 
 Numbers stored as strings (CSV import, URL params, `input.value`) plus a comparator that doesn't know it — or no comparator at all.
 
-## The mechanics of the bug
+## 💡 The mechanics of the bug
 
 `Array.prototype.sort()` without a comparator converts every element to a string and compares UTF-16 code units: `"10" < "2"` because `"1"` is before `"2"`. With a comparator, `localeCompare` applies language rules that also have no notion of magnitude — `"10"` still sorts before `"2"`.
 
 The comparison contract requires the callback to return negative/zero/positive for a/b. Returning `a.invoice - b.invoice` on strings yields `NaN` for every pair; per spec, `NaN` is treated as `0`, so the sort becomes a no-op with an arbitrary (implementation-defined) permutation — which is why it sometimes *looks* right on small arrays.
 
-## How we found it
+## 🔬 How we found it
 
 ```js
 ["2", "10", "1"].sort();                      // ["1", "10", "2"]
@@ -42,7 +42,7 @@ The comparison contract requires the callback to return negative/zero/positive f
 
 The second line is the trap: no error, no warning, same array in, "sorted" array out.
 
-## The fix
+## 🩹 The fix
 
 Convert explicitly in the comparator, and handle the empty case:
 
@@ -65,7 +65,7 @@ And remember `sort()` mutates: on React state, sort a copy (`[...rows].sort(...)
 
 ---
 
-## Takeaways (checklist)
+## ✅ Takeaways (checklist)
 
 1.  `sort()` with no comparator is string sort — always. Passing numbers through it is a bug by construction.
 2.  A comparator returning `NaN` is silently treated as `0`: the array ends up arbitrarily permuted, not crashed.
