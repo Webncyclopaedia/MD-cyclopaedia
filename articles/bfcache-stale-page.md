@@ -3,7 +3,14 @@
 
 # The tab that came back from the dead: bfcache and stale pages
 
-> A real-world case: a React settings page. The user edits their email, hits Save, presses Back to the list, then Forward to return — and the settings page shows the **old email**, with the old form state, though the server has the new one. Sometimes pressing Back after logging out shows the logged-in dashboard for a second. Everyone blames caching headers; the cache headers are fine.
+| 🪪 Bug passport | |
+| :--- | :--- |
+| **Symptom** | Back/Forward instantly restores a page with old form data and state, zero network requests; "Back after logout" shows the logged-in page for a second |
+| **Environment** | Any SPA/MPA relying on fresh data at resume time; the restore is invisible in the Network tab (nothing was fetched) |
+| **Root cause** | The back/forward cache freezes the DOM and JS heap and resumes without load events — only `pageshow` with `event.persisted === true` fires |
+| **Fix in one line** | Refetch critical state on `pageshow` with `persisted: true`; invalidate destructive flows via `location.replace` or storage events — don't disable bfcache globally |
+
+> A real-world case: a React settings page. The user edits their email, hits Save, presses Back to the list, then Forward to return — and the settings page shows the **old email**. Sometimes pressing Back after logging out shows the logged-in dashboard for a second. Everyone blames caching headers; the cache headers are fine.
 
 ## Symptom
 
