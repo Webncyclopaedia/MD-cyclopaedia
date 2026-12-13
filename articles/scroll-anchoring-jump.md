@@ -24,6 +24,27 @@ The scroll position changes on its own while content loads or collapses above th
 <img src="/photo.jpg" /> <!-- no width/height, no aspect-ratio -->
 ```
 
+The map of the self-inflicted yank:
+
+```text
+user reads halfway down the feed
+    │
+    ▼
+lazy image above finishes loading
+    │
+    ▼
+flow height grows by the image height
+    │
+    ▼
+scroll anchoring re-selects the anchor and adjusts scrollTop
+    │
+    ▼
+compensation overshoots against intermediate zero-height states
+    │
+    ▼
+scrollY jumps with no user input     ← the paragraph escapes the finger
+```
+
 ```js
 // a component above the fold that renders later:
 {showBanner && <Banner />}   // mounting changes the page height
