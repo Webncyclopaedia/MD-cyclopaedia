@@ -41,6 +41,28 @@ Three failure modes stack:
 2.  **The page doesn't listen for `controllerchange`** — even after activation, the already-loaded tab keeps running old JS until a second reload.
 3.  **Cache-first on `index.html`** — the HTML that would reference the new bundles is itself served from the old cache.
 
+The map of the stuck update:
+
+```text
+deploy: new index.html + new hashed bundles on the server
+    │
+    ▼
+browser fetches sw.js → new worker installs
+    │
+    ▼
+"waiting to activate"                    ← old worker still controls the tab
+    │
+    ▼
+user reloads → page loads UNDER THE OLD WORKER
+    │
+    ▼
+cache-first index.html → old markup → old bundles
+    │
+    ▼
+user keeps last week's UI                ← until every tab closes
+```
+
+
 > [!IMPORTANT]
 > The update pipeline depends on an event ("user closes all tabs, then reloads") nobody designed and nobody can see.
 
