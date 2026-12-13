@@ -12,7 +12,12 @@
 
 > **TL;DR:** `gap` support is per layout mode in WebKit: grid since 10.1, flexbox only since Safari 14.1 — so on frozen corporate fleets a flex `gap` silently does nothing while a grid `gap` works on the same page, and `getComputedStyle` may even report the value. Cure: a fallback that composes — `@supports not (gap)` sets `gap: 0` and adds margins to adjacent siblings — or universal margins on `:not(:first-child)`. Never bolt margins on without zeroing `gap`, or modern browsers double-space.
 
+<details>
+<summary>🧾 Case background (click to expand)</summary>
+
 > A real-world case: a Vite + React app whose customer base includes a fleet of corporate iPads stuck on an old Safari (14.x). The action toolbar — buttons laid out with `display: flex; gap: 12px` — renders with buttons touching edge-to-edge on those devices, and with visible gaps everywhere else. A "fix" with negative margins then double-spaces the toolbar on modern browsers.
+
+</details>
 
 ## 🐛 Symptom
 
