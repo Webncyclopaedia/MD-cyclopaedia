@@ -10,6 +10,8 @@
 | **Root cause** | During composition, physical Enter means "commit the candidate", but `keydown` still reports `key === "Enter"`; the app's handler and the IME race |
 | **Fix in one line** | Guard every Enter (and Esc) handler with `e.isComposing` or `keyCode === 229`; QA with a real CJK IME |
 
+> **TL;DR:** During an IME composition session, physical Enter means "commit the candidate" — but the raw `keydown` still reports `key === "Enter"`, so an unguarded submit handler races the input method and sends half-finished messages. Cure: skip submission while `e.nativeEvent.isComposing` (or `keyCode === 229`) is truthy; don't rely on flags set in `compositionend`, whose ordering differs per engine. Test any chat/search/comment feature with a real CJK IME — Latin-only QA guarantees this class ships.
+
 > A real-world case: a chat product popular with Korean and Japanese users. Reports: "when I type with the Korean keyboard, pressing Enter sometimes sends the message mid-word." The handler is a textbook `onKeyDown === "Enter"` send. Desktop Chrome, macOS, Windows — all reproducible. English users never see it.
 
 ## 🐛 Symptom
