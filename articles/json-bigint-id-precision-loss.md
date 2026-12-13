@@ -2,6 +2,13 @@
 
 # The order that belonged to someone else: `JSON.parse` and integers above 2^53
 
+| 🪪 Bug passport | |
+| :--- | :--- |
+| **Symptom** | Two adjacent rows show the same ID; clicking one row opens a different order; a duplicate-key React warning is the only clue |
+| **Environment** | Any JS app receiving 64-bit IDs (Snowflake, `BIGINT`/`BIGSERIAL`) as JSON numbers — the wire is correct, the browser is not |
+| **Root cause** | JS has one number type (IEEE-754 double, 53-bit significand); `JSON.parse` silently rounds integers above 2^53 — at Snowflake scale 256 consecutive IDs collapse into one double |
+| **Fix in one line** | IDs are strings end to end (API schema → UI → keys); if the server sends numbers, use a lossless parser; assert `Number.isSafeInteger` at every boundary |
+
 > A real-world case: an internal marketplace back office (Vite + React, a Node API, Postgres behind it). Support opens an order from the "recent orders" list and gets **a different order** — someone else's customer, someone else's amount. The database is fine. The API response on the wire is fine. The bug lives entirely inside the browser, in the half-millisecond it takes `JSON.parse` to read the response.
 
 ## Symptom
