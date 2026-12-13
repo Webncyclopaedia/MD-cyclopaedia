@@ -12,7 +12,7 @@
 
 > A real-world case: an internal ops dashboard (Vite + React + `react-virtualized`). A table of several thousand orders, virtualized so the browser survives. It worked on the "Orders" page. Then the same component was dropped into a new "Reports" page — and rendered **nothing**: no rows, no scrollbar, sometimes not even the header. No error, no warning, no console message. The data was there. The DOM was empty.
 
-## Symptom
+## 🐛 Symptom
 
 The component mounted, the network request succeeded, `rowCount` was `3481`, and the screen stayed blank. Three details narrowed it down:
 
@@ -20,7 +20,7 @@ The component mounted, the network request succeeded, `rowCount` was `3481`, and
 2.  **Resizing the browser window sometimes made the rows appear.** Which means the data and the row renderer were fine; only the measurement was wrong.
 3.  **There was nothing in the console.** `react-virtualized` does not throw when it is told to render into a zero-height box — it faithfully renders zero rows.
 
-## When it appears
+## ⚙️ When it appears
 
 The page layout looked harmless:
 
@@ -66,7 +66,7 @@ The trigger combination:
 2.  **`AutoSizer` renders a zero-sized measuring element** and reads `parentNode.getBoundingClientRect()`;
 3.  **`Table` needs explicit numeric `width` and `height`.** It has no intrinsic size, and it cannot infer one.
 
-## The mechanics of the bug
+## 💡 The mechanics of the bug
 
 The chain has three links, and breaking any one of them produces the same blank screen.
 
@@ -107,13 +107,13 @@ That's why the bug is invisible in code review. Every individual piece is correc
 
 The failure is a **contract between three layers**, none of which can see the others.
 
-## Why it worked on the other page
+## 🧪 Why it worked on the other page
 
 The original page had `height: 100vh` on the wrapper **and** a `min-height: 0` somewhere in a parent that happened to be copied from a different component. The new page used `height: 100%` inside a flex container without a definite height. Nothing in the component changed; the contract around it did.
 
 This is the general shape of layout bugs in component libraries: **the component is fine, the containing block is not.**
 
-## How we found it
+## 🔬 How we found it
 
 Measure, don't guess. In the console on the broken page:
 
@@ -146,7 +146,7 @@ A reusable guard while debugging: log what `AutoSizer` actually computed.
 </AutoSizer>
 ```
 
-## The fix
+## 🩹 The fix
 
 ### 1. Give the chain a definite height, once, at the root
 
@@ -215,7 +215,7 @@ A one-line guard turns a blank screen into a diagnosable state:
 
 And if the table lives in a tab that is mounted while hidden (`display: none`), mount it lazily or force a re-measure when the tab becomes visible — a hidden container measures `0 × 0` and, depending on the resize detection in use, may not re-measure on its own.
 
-## The second trap: heights cached by position, not by row
+## 🔪 The second trap: heights cached by position, not by row
 
 Once the table renders, the next bug is waiting in variable-height rows. `CellMeasurerCache` memoises measured heights **by index**:
 
@@ -237,7 +237,7 @@ useEffect(() => {
 
 If heights are known in advance — a fixed two-line cell, a single-line amount — skip measurement entirely and pass a number to `rowHeight`. A cache you never need is a bug you never ship.
 
-## Neighbouring traps in the same table
+## 🕵️ Neighbouring traps in the same table
 
 - **Mutable rows plus `PureComponent`.** `rows[i].amount = x` followed by `setRows(rows)` keeps the same object identity, so the row never re-renders. Copy the row, don't mutate it.
 - **A component defined inside render.** A `const Row = () => ...` declared inside the parent creates a new component type on every render, so React remounts the whole subtree — scroll position resets, measurement restarts, jank everywhere. Hoist it.
@@ -248,7 +248,7 @@ If heights are known in advance — a fixed two-line cell, a single-line amount 
 
 ---
 
-## Takeaways (checklist)
+## ✅ Takeaways (checklist)
 
 1.  **`AutoSizer` measures the parent, not itself.** Its content contributes no height, so a parent with `height: auto` reports `0` and the table renders zero rows.
 2.  **Percentage heights need a definite ancestor.** Keep `html, body, #root { height: 100% }`, or use `100dvh`/`100svh` deliberately, and check the chain whenever a component moves to a new page.
