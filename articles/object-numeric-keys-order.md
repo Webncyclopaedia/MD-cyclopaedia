@@ -12,7 +12,12 @@
 
 > **TL;DR:** Object key order is specified, and it's not insertion order for everything: integer-like keys (`"1"`, `"10"`) always come first in ascending numeric order, then string keys by insertion. Every engine does this by design. Cure: if order matters, use a `Map` (preserves insertion order for all key types), a non-numeric key prefix (`step1`), an explicit order array — or sort `Object.keys()` numerically at the boundary.
 
+<details>
+<summary>🧾 Case background (click to expand)</summary>
+
 > A real-world case: a React wizard where step configuration is an object keyed by step number. The author listed keys in the intended order — and the UI showed them in a different one. Object key order, not the author's intent, decided.
+
+</details>
 
 ## 🐛 Symptom
 
