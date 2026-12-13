@@ -66,7 +66,8 @@ A WebSocket is a TCP connection with a handshake. TCP has no notion of "is the o
 - **`ws.send()` does not throw.** It hands bytes to the kernel, which buffers them and retransmits. The API has no idea whether they will ever be delivered. "The send succeeded" is not evidence of anything.
 - **`bufferedAmount` grows**, but only if you're actually sending. An idle client sends nothing, so there's nothing to grow.
 
-This is the trap: the client is written against a model where "connection" is a state, but on the wire it's a *process* that must be continuously verified.
+> [!IMPORTANT]
+> This is the trap: the client is written against a model where "connection" is a state, but on the wire it's a *process* that must be continuously verified.
 
 ### Why the timeouts are always around a minute
 
@@ -76,7 +77,8 @@ Idle-connection timeouts are a load-balancer and proxy feature, not a WebSocket 
 - cloud load balancers commonly default to 60s (some allow up to a few minutes, some 100s);
 - corporate firewalls and NAT devices drop idle flows on their own schedule.
 
-The rule of thumb: **if your connection can be idle for longer than 60 seconds, assume something will kill it silently.** Market data feeds are exactly the workload that sits idle during quiet periods — the busier the market, the healthier the connection, which is why the bug looked "random".
+> [!WARNING]
+> The rule of thumb: **if your connection can be idle for longer than 60 seconds, assume something will kill it silently.** Market data feeds are exactly the workload that sits idle during quiet periods — the busier the market, the healthier the connection, which is why the bug looked "random".
 
 ### Why dev never sees it
 
@@ -193,7 +195,8 @@ Notes on the pieces that matter:
 
 - **Any frame resets the watchdog**, including the pong. That's why `lastSeen` is updated before the message type is inspected.
 - **`HEARTBEAT_MS` must be shorter than the shortest idle timeout in the path.** 20s is safe against 60s balancers; 45s is not.
-- **The browser cannot send ping frames.** There's no `ws.ping()` in the WebSocket API. Servers *can* send RFC 6455 pings, and browsers answer them automatically — but the browser doesn't expose that exchange to JavaScript, so a server-side ping protects the server's view of the client, not your chart. You need application-level messages.
+> [!NOTE]
+> The browser cannot send ping frames. There's no `ws.ping()` in the WebSocket API. Servers *can* send RFC 6455 pings, and browsers answer them automatically — but the browser doesn't expose that exchange to JavaScript, so a server-side ping protects the server's view of the client, not your chart. You need application-level messages.
 - **Timers are throttled in background tabs**, so the watchdog may fire late. The `visibilitychange` probe covers the "user came back to a dead tab" case, which is exactly the reported scenario.
 - **Close, don't reconnect directly from the watchdog.** Let `onclose` own the reconnect path, so there's exactly one place that schedules retries.
 
