@@ -12,7 +12,12 @@
 
 > **TL;DR:** Browsers freeze fully loaded pages in memory for Back/Forward and resume them without any network request — no `load`, no refetch, only `pageshow` with `event.persisted === true`. A page whose correctness depends on fresh server data shows stale state after restore, and the Network tab proves nothing (nothing was fetched). Cure: revalidate critical state on the persisted `pageshow`, invalidate destructive flows (logout, delete) explicitly, and never tax every user with `no-store`/unload handlers to fix one edge.
 
+<details>
+<summary>🧾 Case background (click to expand)</summary>
+
 > A real-world case: a React settings page. The user edits their email, hits Save, presses Back to the list, then Forward to return — and the settings page shows the **old email**. Sometimes pressing Back after logging out shows the logged-in dashboard for a second. Everyone blames caching headers; the cache headers are fine.
+
+</details>
 
 ## 🐛 Symptom
 
