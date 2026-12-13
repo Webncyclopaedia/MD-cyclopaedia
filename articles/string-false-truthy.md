@@ -31,7 +31,8 @@ Also: `Boolean(localStorage.getItem("darkMode"))` — `"false"` is `true`. And `
 
 JavaScript has exactly six falsy values: `false, 0, "", null, undefined, NaN`. The string `"false"` is not one of them — it's a four-character non-empty string, as truthy as `"yes"`. There's no implicit conversion from string to boolean by content; string→boolean is "is it non-empty", full stop.
 
-The failure mode is pernicious because the check *works* when the param is absent (`null` is falsy) — so the happy path looks right, and only the "explicitly off" state misbehaves.
+> [!IMPORTANT]
+> The failure mode is pernicious because the check *works* when the param is absent (`null` is falsy) — so the happy path looks right, and only the "explicitly off" state misbehaves.
 
 ## 🔬 How we found it
 
@@ -41,7 +42,8 @@ Boolean("0");       // true
 params.get("off") ? "on" : "off"; // "on" — for the string "false"
 ```
 
-Audit grep for the class: `if (` followed by `.get(`, `localStorage.getItem`, `dataset.` — every one of those returns a string.
+> [!TIP]
+> Audit grep for the class: `if (` followed by `.get(`, `localStorage.getItem`, `dataset.` — every one of those returns a string.
 
 ## 🩹 The fix
 
