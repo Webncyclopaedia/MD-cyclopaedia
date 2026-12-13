@@ -30,6 +30,27 @@ items.forEach((el) => {
 
 Any loop that interleaves reads of layout properties (`offsetTop/Height/Width`, `getBoundingClientRect`, `getComputedStyle`) with writes that invalidate layout (`style.*`, class changes, DOM insertions).
 
+The map of the zig-zag frame:
+
+```text
+frame begins
+    │
+    ▼
+read: el.offsetTop            → layout clean → cheap
+    │
+    ▼
+write: el.style.transform     → layout invalidated (lazily)
+    │
+    ▼
+next item: read el.offsetTop  → FORCED reflow of the whole document
+    │
+    ▼
+… and again for every item …
+    │
+    ▼
+N reads × full-document layout per frame   ← the sawtooth
+```
+
 ## 💡 The mechanics of the bug
 
 Browsers batch layout work: reading a layout property on a clean tree is cheap, and writing invalidates the tree *lazily*. But the moment you **read** after having **written**, the engine must synchronously recompute styles and layout to answer the read — "forced synchronous layout". Interleaved read/write sequences recompute the full layout once per iteration instead of once per frame.
