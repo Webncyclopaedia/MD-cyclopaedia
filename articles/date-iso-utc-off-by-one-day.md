@@ -71,6 +71,22 @@ e.getDate();         // 1 ← everything looks normal
 
 The string is the same. The `Date` is the same. But midnight UTC falls on **Feb 28, 7 pm** in New York and on **March 1, 9 am** in Tokyo. Only people behind UTC get bitten by this direction of the bug — which is exactly why it survived code review: the reviewer lived in Europe.
 
+The map of one instant, two exits:
+
+```text
+one instant: 2026-03-01T00:00:00Z   (new Date("2026-03-01"))
+    │
+    ├── user west of UTC (New York, −5h)
+    │       local clock: Feb 28, 19:00
+    │       d.getDate() → 28           ← break on DISPLAY
+    │
+    └── user east of UTC (Tokyo, +9h)
+            local clock: Mar 01, 09:00 → display looks fine
+            but: new Date(2026, 2, 1) at Tokyo midnight
+                 .toISOString() → "2026-02-28"
+                                        ← break on SAVE
+```
+
 ## 🔄 The other direction of the same bug
 
 > [!IMPORTANT]
