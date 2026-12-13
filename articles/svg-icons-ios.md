@@ -52,6 +52,27 @@ The trigger combination:
 2.  **SVG inside a flex container** (`display: flex; align-items: center`);
 3.  **iOS WebKit** — the Safari app and every WKWebView browser on iPhone.
 
+The map of where the icon collapses:
+
+```text
+inline SVG, viewBox only, no width/height attributes
+    │
+    ▼
+CSS: width: 45%; height: 45%
+    │
+    ▼
+parent is a flex container → item height derives from auto
+    │
+    ▼
+WebKit resolves the % height differently from Blink/Gecko
+    │
+    ▼
+wrong box: squashed or near-zero
+    │
+    ▼
+clipped by the round container            ← the icon looks "eaten"
+```
+
 ## 💡 The mechanics of the bug
 
 An SVG's percentage sizes are computed relative to its containing block. An SVG is a replaced element with its own intrinsic logic based on the viewBox, and when it sits inside a flex container (where a flex item's height is often derived from `auto`), WebKit resolves the SVG's final box differently from Blink and Gecko: the percentage height resolves incorrectly, and the icon gets a squashed or near-zero box that is then clipped by the round container. That is exactly what looks like the button's space "eating" the icon.
