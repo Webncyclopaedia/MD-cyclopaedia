@@ -42,6 +42,27 @@ The trigger combination:
 1.  **`height: 100%` on `<html>` and `<body>`** (not `min-height`) — the root becomes a rigidly fixed box, and all content "overflows" it;
 2.  **`overflow-x: hidden` on `html` and `body` at the same time.** Per spec, when one axis is `hidden`, the other computes to `auto` — so _both_ html and body claim the role of scroll container, and on top of that the clip propagates to the viewport. In iOS WebKit this creates a conflict of scrolling models: the engine can't decide who scrolls the document.
 
+The map of where scrolling dies:
+
+```text
+touch swipe on iPhone
+    │
+    ▼
+<html>  height: 100% (from JS) + overflow-x: hidden   ← rigid clipping box
+    │
+    ▼
+<body>  the same hack                                 ← claims the scroll container role too
+    │
+    ▼
+two competing scroll containers + clip propagates to the viewport
+    │
+    ▼
+iOS WebKit can't decide who scrolls the document
+    │
+    ▼
+touch scroll is blocked                               ← the page "sticks"
+```
+
 > [!IMPORTANT]
 > iOS WebKit scrolls the document relative to the viewport with rubber-band logic. When the root is a clipping box of fixed height, touch scrolling of the document is simply blocked — and unlike Chrome/Blink, WebKit doesn't forgive this configuration.
 
