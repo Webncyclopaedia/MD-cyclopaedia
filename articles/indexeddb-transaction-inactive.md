@@ -12,7 +12,7 @@
 
 > A real-world case: an offline-first project dashboard (Vite + React + `idb`), desktop. Every project is stored in IndexedDB and synced when the network is available. The "Save" button worked for weeks. Then it started throwing `TransactionInactiveError: Failed to execute 'put' on 'IDBObjectStore': The transaction has finished.` — intermittently. Retry always helped. Tests were green the whole time.
 
-## Symptom
+## 🐛 Symptom
 
 Three behaviours, all from the same line of code:
 
@@ -22,7 +22,7 @@ Three behaviours, all from the same line of code:
 
 The error itself is oddly phrased: nothing in the code "finished" the transaction. There is no `commit()` call, no `close()`, no `abort()`. The transaction decided on its own.
 
-## When it appears
+## ⚙️ When it appears
 
 The save function looked completely reasonable:
 
@@ -50,7 +50,7 @@ The trigger combination:
 
 No transaction, no write, no error at the `put` call site that tells you *why*.
 
-## The mechanics of the bug
+## 💡 The mechanics of the bug
 
 IndexedDB transactions have no `commit()`. They **auto-commit**, and the rule is a lifetime, not a method call:
 
@@ -65,7 +65,7 @@ That's why the bug is intermittent. The fast path (data already in memory, promi
 
 And the trap in the test suite: `fetch` was mocked with `vi.fn().mockResolvedValue(meta)`. A resolved promise is a microtask. **The tests were green because the mock was faster than reality.** The bug was never reachable in the test environment — a test double that resolves immediately can hide an entire class of lifetime bugs.
 
-## The second trap: `onsuccess` is not `oncomplete`
+## 🔪 The second trap: `onsuccess` is not `oncomplete`
 
 While debugging this, we found a latent bug one line away. The codebase also had this pattern:
 
@@ -87,7 +87,7 @@ tx.onabort = () => toast.error("Save failed", tx.error);
 
 Same family of bug: the success of a step is not the success of the unit of work.
 
-## How we found it
+## 🔬 How we found it
 
 The error message was the whole clue — `The transaction has finished` at a line that never touched the transaction lifecycle. Two checks:
 
@@ -112,7 +112,7 @@ tx2.objectStore("projects").put({ id: "task" }); // TransactionInactiveError
 
 The control experiment: move the `fetch` above `db.transaction(...)`. Error gone, permanently. Cause confirmed, not guessed.
 
-## The fix
+## 🩹 The fix
 
 **Never hold a transaction across a real `await`.** Do the async work first, open the transaction last, and keep it synchronous:
 
@@ -149,7 +149,7 @@ await navigator.locks.request(`project:${project.id}`, async () => {
 });
 ```
 
-## The same family of traps, worth knowing before they bite
+## 🕵️ The same family of traps, worth knowing before they bite
 
 - **`put()` success ≠ committed.** Only `oncomplete` means durable; `onabort` means rolled back. Wire the UI to the transaction, not to the request.
 - **One failed request aborts the whole transaction.** If you `put` five records and the third violates a unique index, all five are rolled back — and the error surfaces as `AbortError` on the transaction, not at the `put` line.
@@ -168,7 +168,7 @@ await navigator.locks.request(`project:${project.id}`, async () => {
 
 ---
 
-## Takeaways (checklist)
+## ✅ Takeaways (checklist)
 
 1.  **IndexedDB transactions auto-commit.** They stay active for the current task plus its microtasks, and die the moment you yield to the event loop. There is no `commit()` to call.
 2.  **`await fetch()` / `setTimeout` / another IDB request inside a transaction = `TransactionInactiveError`.** `await Promise.resolve()` survives — which is exactly why the bug looks random.
