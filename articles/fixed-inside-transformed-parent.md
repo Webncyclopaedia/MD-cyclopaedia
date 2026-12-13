@@ -43,7 +43,8 @@ Open the modal while the pointer is still over the card, and the card's hover tr
 
 ## 💡 The mechanics of the bug
 
-`position: fixed` positions an element against the viewport — but only when no ancestor establishes a **containing block** for it. Per the CSS transform spec, any ancestor with a `transform` other than `none` becomes the containing block for its `fixed` and `absolute` descendants. The fixed element is positioned relative to that ancestor's padding box, and scrolls with it.
+`position: fixed` positions an element against the viewport — but only when no ancestor establishes a **containing block** for it. > [!IMPORTANT]
+> Per the CSS transform spec, any ancestor with a `transform` other than `none` becomes the containing block for its `fixed` and `absolute` descendants. The fixed element is positioned relative to that ancestor's padding box, and scrolls with it.
 
 The same happens with `filter`, `backdrop-filter`, `perspective`, `contain: paint`, and `will-change: transform` — the usual "performance tuning" leftovers. So the modal is not broken: it is faithfully positioned inside a coordinate system the author never meant to create.
 
@@ -63,7 +64,8 @@ while (node) {
 // .card matrix(1, 0, 0, 1.02, 0, -4)
 ```
 
-The control experiment: in the Styles pane, untick `transform` on `.card` — the modal instantly covers the viewport.
+> [!TIP]
+> The control experiment: in the Styles pane, untick `transform` on `.card` — the modal instantly covers the viewport.
 
 ## 🩹 The fix
 
