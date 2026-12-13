@@ -10,6 +10,8 @@
 | **Root cause** | A transformed ancestor becomes the containing block for `fixed` descendants — `fixed` is viewport-relative only until then |
 | **Fix in one line** | Render overlays into `document.body` via `createPortal`; keep animations off ancestors of fixed elements |
 
+> **TL;DR:** `position: fixed` positions against the viewport only until some ancestor creates a containing block — `transform`, `filter`, `backdrop-filter`, `perspective`, `will-change`, `contain: paint` all do it silently. A hover animation on a card makes the bug intermittent: the modal is "fixed" exactly while the pointer hovers. Cure: render overlays into `document.body` (`createPortal`) and audit decorative transforms on wrappers that contain fixed descendants.
+
 > A real-world case: Vite + React marketing site, desktop. A product card has a subtle hover scale. Inside the card there is a "Details" button that opens a full-screen modal with `position: fixed; inset: 0`. On the first card it covers the viewport. On the second — it renders as a small box floating where the card is, scrolling away with the page. Same component, same CSS, different behaviour.
 
 ## 🐛 Symptom
