@@ -12,7 +12,7 @@
 
 > A real-world case: an internal payments back office (Vite + React on the front, a Node service and a Postgres ledger behind it). Merchants can issue full and partial refunds; the UI computes the refund amount and posts it. After two quarters the daily reconciliation report started showing a discrepancy against the PSP. Small — a few cents — but it only ever went **one way**: our ledger always claimed slightly more money than the provider did. And it grew.
 
-## Symptom
+## 🐛 Symptom
 
 The reconciliation job compares, per currency and per day, the sum of movements in our ledger with the sum reported by the payment provider. Normally the delta is `0.00`. Then:
 
@@ -30,7 +30,7 @@ Three properties of that table are the entire diagnosis:
 
 Nobody could reproduce it by hand. Every individual refund looked correct in the UI: `12.50` in, `12.50` shown, `12.50` in the confirmation.
 
-## When it appears
+## ⚙️ When it appears
 
 One helper, used by both directions of money movement:
 
@@ -49,7 +49,7 @@ The trigger combination:
 3.  **The sign is negative** for refunds;
 4.  **`Math.round` is used as the rounding function.**
 
-## The mechanics of the bug
+## 💡 The mechanics of the bug
 
 Two independent traps stack on top of each other. Either one alone is survivable; together they produce a silent, one-directional leak.
 
@@ -94,7 +94,7 @@ Math.round(1.005 * 100);  // 100   → 1.00, not 1.01
 - Assertions used `toBeCloseTo(..., 2)`, which is exactly the tolerance that hides a one-cent error.
 - The refund tests compared the UI text with the posted payload — both produced by the same buggy helper. The test asserted that the bug was consistent with itself.
 
-## How we found it
+## 🔬 How we found it
 
 Three console lines closed a two-week investigation:
 
@@ -116,7 +116,7 @@ WHERE booked_at::date = '2025-11-05';
 
 It matched to the cent. The control experiment: switch the refund path to the same rounding used by the provider (half away from zero, computed in minor units) and replay the day — delta `0.00`. Cause confirmed, not guessed.
 
-## The fix
+## 🩹 The fix
 
 The real fix is not a better `Math.round`. It's a rule: **money never exists as a float.**
 
@@ -198,7 +198,7 @@ allocate(10000, [1, 1, 1]); // [3334, 3333, 3333] — sums to 10000, always
 
 The invariant to assert in tests: `parts.reduce((a, b) => a + b) === total`, for every input. That single property test would have caught the original bug class in a minute.
 
-## Neighbouring traps in the same ledger
+## 🕵️ Neighbouring traps in the same ledger
 
 - **`Intl.NumberFormat` is for display, never for math.** Its rounding mode is configurable in recent engines and defaults differ from your provider's. Format the final minor units, don't parse formatted output back.
 - **Idempotency keys must be generated per operation, not per attempt.** A key created inside the retry loop produces a second charge when the first one times out. Generate it once, before the first attempt, and persist it with the intent.
@@ -207,7 +207,7 @@ The invariant to assert in tests: `parts.reduce((a, b) => a + b) === total`, for
 
 ---
 
-## Takeaways (checklist)
+## ✅ Takeaways (checklist)
 
 1.  **`Math.round` breaks ties toward `+∞`.** `Math.round(-1.5) === -1`, `Math.round(0.5) === 1`. Used on signed amounts, it is asymmetric: charges round away from zero, refunds round toward it.
 2.  **A one-directional reconciliation delta is a rounding bug, not a race.** Lost messages and duplicate writes produce both signs; systematic bias produces one.
