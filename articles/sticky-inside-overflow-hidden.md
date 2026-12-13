@@ -12,11 +12,11 @@
 
 > A real-world case: Vite + React admin, a table with a sticky column header (`position: sticky; top: 0`). It worked on the page it was built on. Then the card wrapper got `overflow: hidden` "to clip rounded corners" — and the header stopped sticking everywhere the card was used. The CSS said sticky; the layout said no.
 
-## Symptom
+## 🐛 Symptom
 
 The element with `position: sticky` scrolls away with the content instead of sticking to its threshold. No error, and in DevTools the computed `position` is still `sticky`. Moving the element to a different parent makes it stick again.
 
-## When it appears
+## ⚙️ When it appears
 
 ```css
 .card {
@@ -31,7 +31,7 @@ The element with `position: sticky` scrolls away with the content instead of sti
 
 Sticky works relative to its **nearest scrolling ancestor**. `overflow: hidden` (like `auto` and `scroll`) creates a scroll container — so the sticky element now sticks relative to that container's scrollport. If the container itself never scrolls (its content fits, or it's exactly the height of the card), the element has nothing to stick within and behaves like a static block.
 
-## The mechanics of the bug
+## 💡 The mechanics of the bug
 
 `sticky` is positioned relative to the nearest ancestor with a scrolling mechanism, and it only "sticks" while that ancestor is being scrolled and the element's box is inside it. Two classic kill conditions:
 
@@ -40,7 +40,7 @@ Sticky works relative to its **nearest scrolling ancestor**. `overflow: hidden` 
 
 `overflow: clip` is the modern escape: it clips without creating a scroll container, so sticky survives.
 
-## How we found it
+## 🔬 How we found it
 
 In DevTools, check the computed overflow of every ancestor of the sticky element:
 
@@ -56,7 +56,7 @@ while (node) {
 
 The control experiment: set `overflow: visible` on `.card` — the header sticks again instantly (and the rounded-corner clipping moves to an inner wrapper).
 
-## The fix
+## 🩹 The fix
 
 ```css
 .card {
@@ -69,7 +69,7 @@ If the ancestor genuinely must scroll (a modal body), that's fine — sticky wor
 
 ---
 
-## Takeaways (checklist)
+## ✅ Takeaways (checklist)
 
 1.  `position: sticky` sticks relative to the nearest scrolling ancestor — any `overflow: hidden/auto/scroll` between the element and the intended context hijacks it.
 2.  `overflow: clip` clips without creating a scroll container — the modern replacement for the "hidden corners" habit.
