@@ -49,6 +49,30 @@ The trigger combination:
 3.  **The locale is not `en-US`** — decimal comma, dot or space as the group separator;
 4.  Nothing between those steps validates that the parsed value still resembles what the user saw.
 
+The map of the 1000× truncation:
+
+```text
+previous invoice: 1234.56 (canonical)
+    │
+    ▼
+Intl.NumberFormat("de-DE")          →  "1.234,56"   (presentation)
+    │
+    ▼
+stored as the input's value
+    │
+    ▼
+parseFloat("1.234,56")              →  1.234        ← stops at the comma
+    │
+    ▼
+Math.round(1.234 * 100)             →  123
+    │
+    ▼
+amountMinor: 123                    →  €1,23        ← 1000× too small
+    │
+    ▼
+validation: amount > 0 → passes, invoice issued, nothing fails
+```
+
 ## 💡 The mechanics of the bug
 
 Three layers, each one individually defensible, stacked into a silent 1000× error.
