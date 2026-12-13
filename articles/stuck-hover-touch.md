@@ -10,6 +10,8 @@
 | **Root cause** | Touch browsers apply and pin `:hover` on tap — no "pointer left" event exists to clear it |
 | **Fix in one line** | Gate hover rules behind `@media (hover: hover) and (pointer: fine)` and provide a click/focus path to the same state |
 
+> **TL;DR:** Touch browsers apply and pin `:hover` on the first tap — and since no "pointer left the element" event exists on touch, a hover-only dropdown never closes (and the first tap can be swallowed by the state change). Cure: wrap every `:hover` rule in `@media (hover: hover) and (pointer: fine)` and open the same state via `click`/`:focus-within`, so touch and keyboard users can both reach and dismiss it.
+
 > A real-world case: a Next.js store with a dropdown mega-menu that opens on `:hover`. Desktop is flawless. On iPad and Android tablets, after a customer taps the menu, it never closes — no matter where they tap afterwards. Half the screen stays covered by a dropdown that "belongs" to nobody.
 
 ## 🐛 Symptom
