@@ -12,7 +12,12 @@
 
 > **TL;DR:** iOS WebKit auto-zooms the visual viewport on focus when a form control's computed font size is below 16px — the layout stays 375px wide while the user sees only ~270px of it, and on blur the animated zoom-out can leave the page shifted. Cure: give every control (`input`, `textarea`, `select`) a computed 16px. Don't reach for `maximum-scale=1, user-scalable=no` — it fails WCAG, is ignored by modern iOS anyway, and leaves the real defect in place.
 
+<details>
+<summary>🧾 Case background (click to expand)</summary>
+
 > A real-world case: Vite + React SPA, a dark landing page. In the footer there's a subscribe form — one email field and a button, 14px type, straight from the design system. On desktop and on Android everything is fine. On iPhone 11, tapping the field makes the whole page jump to ~1.4×, the footer slides out of view, and after the keyboard closes the page snaps back with a jolt. Nothing in the form is broken. The browser is doing exactly what Apple told it to.
+
+</details>
 
 ## 🐛 Symptom
 
