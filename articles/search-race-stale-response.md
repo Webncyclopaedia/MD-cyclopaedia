@@ -35,6 +35,30 @@ useEffect(() => {
 
 Debounce protects the *server* from a request per keystroke. It does nothing about the *order of responses*.
 
+The map of the race:
+
+```text
+user types "note" → debounce 300ms
+    │
+    ▼
+request #1 fires: GET /api/search?q=note        ← old question
+    │
+    ▼
+user keeps typing "notebook" → debounce fires
+    │
+    ▼
+request #2 fires: GET /api/search?q=notebook    ← new question
+    │
+    ▼
+#2 answers first → results for "notebook" painted
+    │
+    ▼
+#1 answers LAST → setResults("note" results)    ← stale overwrites fresh
+    │
+    ▼
+the list shows results for a question nobody asked   ← the flicker
+```
+
 ## 💡 The mechanics of the bug
 
 HTTP has no ordering guarantee between concurrent requests: a request fired earlier can be routed slower, retried by an intermediary, or simply answered later. Two requests in flight means two futures racing, and `setResults` happily applies whichever resolves last.
