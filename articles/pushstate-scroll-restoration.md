@@ -32,7 +32,10 @@ Plus the browser's own restoration: history entries remember scroll, and on Back
 
 Three systems fight for the same scroll position:
 
-1.  **The browser** restores scroll on history traversal (`history.scrollRestoration` is `"auto"` by default), keyed per history entry.
+Three systems fight for the same scroll position:
+
+> [!IMPORTANT]
+> The browser restores scroll on history traversal (`history.scrollRestoration` is `"auto"` by default), keyed per history entry.
 2.  **The SPA** navigates without a document reload, so the browser's per-entry restoration may not apply — `history.pushState` navigation behaves differently from real traversal, and different engines differ in when they attempt restoration.
 3.  **Async content**: the restored (or forced) scroll position refers to a document that hasn't rendered its full height yet; when images/lists load, the content moves under the restored scroll.
 
@@ -47,6 +50,9 @@ window.addEventListener("popstate", () => console.log("popstate", scrollY));
 ```
 
 In the Performance/Network panels: on Back, note whether the scroll change happens before or after the data fetch resolves — the race is visible.
+
+> [!TIP]
+> Test the full triangle: deep scroll → open item → Back → Forward, on both list and detail routes.
 
 ## 🩹 The fix
 
