@@ -28,6 +28,27 @@ Component-local state (uncontrolled inputs, focus, expanded/collapsed, animation
 
 Any list where items can move (delete, insert, sort, filter) while rows hold internal state.
 
+The map of the migrating state:
+
+```text
+rows keyed by index: [A, B, C] → keys 0, 1, 2
+    │
+    ▼
+user types "A" into row 2's input (slot key=1)
+    │
+    ▼
+row 1 (item A) is deleted → the array shifts
+    │
+    ▼
+React: "slot key=1 still exists" → REUSES the same DOM node
+    │
+    ▼
+item C's props are mounted into the old instance
+    │
+    ▼
+the typed "A" now appears in row 1 (slot 1)   ← state belongs to the slot
+```
+
 ## 💡 The mechanics of the bug
 
 > [!IMPORTANT]
