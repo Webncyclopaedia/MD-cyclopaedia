@@ -12,7 +12,7 @@
 
 > A real-world case: Vite + React SPA, a dark portfolio landing page. The contacts block is a list of rows: an icon on the left, a link on the right. Desktop — perfect. iPhone 11 — the page could be dragged sideways, the header "floated" off the screen edge, and the whole layout looked a few pixels wider than the device. Nothing in the CSS looked wrong. Nothing was wrong — it was working exactly as specified.
 
-## Symptom
+## 🐛 Symptom
 
 On the phone the document became horizontally scrollable. The overscroll was small — 10–40px, sometimes more — so the page didn't look "broken", it looked *drunk*: a swipe could shift everything left, the fixed header stopped being fixed, and text near the right edge got cut off. Sometimes the effect only appeared on one route (the one with a long email address in the contacts block), sometimes on all of them.
 
@@ -21,7 +21,7 @@ Two details that shaped the diagnosis:
 1.  **On desktop, at full width, the bug was invisible.** Not "hard to notice" — genuinely absent. Shrinking the browser window to ~360px made it appear instantly.
 2.  **It reproduced in every browser** on the phone — Safari, Firefox, Chrome — and in Chrome on Android. Unlike the other entries in this series, this is not a WebKit bug.
 
-## When it appears
+## ⚙️ When it appears
 
 The markup was a perfectly ordinary flex row:
 
@@ -57,7 +57,7 @@ The trigger combination:
 3.  **Content with a wide "minimum"** — an unbreakable string (email, URL, hash, long word), a `<pre>` block, a table, a wide image, a nested `display: flex` row;
 4.  **A viewport narrower than that minimum.**
 
-## The mechanics of the bug
+## 💡 The mechanics of the bug
 
 `flex: 1` is shorthand for `flex: 1 1 0%`: grow 1, shrink 1, base size 0. Reading that, you'd expect the item to shrink to whatever space is left. But there is a second rule that overrides the shrinking — **the automatic minimum size**.
 
@@ -71,7 +71,7 @@ The item wins. It stays at its min-content width, the flex container overflows, 
 
 The same applies in the block direction: `min-height: auto` on a flex item in a `column` container, and `min-width: auto` on **grid** items (which is why `grid-template-columns: 1fr` sometimes blows out a layout and `minmax(0, 1fr)` fixes it).
 
-## The "fix" that makes it worse
+## ⚠️ The "fix" that makes it worse
 
 This is the part that costs a day of debugging. The natural reaction to "the page scrolls sideways" is:
 
@@ -89,7 +89,7 @@ The horizontal scroll disappears, so the ticket is closed. But:
 
 The symptom gets hidden, the cause stays, and a second, nastier bug is added on top. This is the classic shape of a subtle bug: **the workaround is more expensive than the fix.**
 
-## How we found it
+## 🔬 How we found it
 
 The diagnostic that took five minutes after two hours of guessing. In the console on the live page:
 
@@ -114,7 +114,7 @@ Two habits worth keeping:
 - **Shrink the desktop window to 360px before opening DevTools on the phone.** Most "mobile-only" layout bugs are viewport-width bugs, and they reproduce for free on desktop.
 - **Suspect the deepest element, not the outermost.** The DOM walk above shows a whole chain; the culprit is the innermost one whose own content is wide.
 
-## The fix
+## 🩹 The fix
 
 One declaration:
 
@@ -177,7 +177,7 @@ And the grid equivalent:
 
 Fix only the innermost one and the overflow stays, because the middle wrapper is now the one that can't shrink. When a "fixed" layout still overflows, re-run the DOM walk — the culprit just moved one level up.
 
-## Where else this pattern hides
+## 🕵️ Where else this pattern hides
 
 - A code block (`<pre>`) inside a card: the card refuses to shrink and the whole page scrolls sideways instead of the code block.
 - A header with `justify-content: space-between`: a long project title pushes the burger button off-screen.
@@ -187,7 +187,7 @@ Fix only the innermost one and the overflow stays, because the middle wrapper is
 
 ---
 
-## Takeaways (checklist)
+## ✅ Takeaways (checklist)
 
 1.  **`min-width: auto` is the default on every flex and grid item**, and it resolves to the content's minimum size. `flex: 1` does not mean "shrink freely" — it means "shrink down to min-content".
 2.  **Horizontal scroll on mobile is almost never a "mobile" bug.** Shrink the desktop window to 360px first; if it reproduces, you're debugging layout, not a device.
