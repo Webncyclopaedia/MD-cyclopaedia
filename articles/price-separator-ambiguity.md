@@ -12,7 +12,7 @@
 
 > A real-world case: a price-comparison aggregator that ingests merchant feeds (CSV and JSON) from about forty shops across Germany, the US, Switzerland, France and India. A single `parsePrice()` helper turned every price string into cents. It had one heuristic: *"if the string has both `,` and `.`, the rightmost one is the decimal separator."* It worked for a year. Then a merchant started shipping whole-euro prices without cents — and 4,000 products in our catalogue went on sale for about a euro.
 
-## Symptom
+## 🐛 Symptom
 
 The product page said **€1.30**. The merchant's feed said **`1,299`**. The merchant's own site said **€1,299.00**.
 
@@ -35,7 +35,7 @@ Four properties, and they give away the root cause:
 
 Nobody could reproduce it by pasting `1,299` into the console, because `1,299` on its own is not a price. It is a string that *could* be a price in two different conventions.
 
-## When it appears
+## ⚙️ When it appears
 
 The helper, in full:
 
@@ -63,7 +63,7 @@ The trigger combination:
 
 Take away any one of the four and nothing breaks. That's why it shipped: `1,299.00` is what every fixture in the test suite looked like.
 
-## The mechanics of the bug
+## 💡 The mechanics of the bug
 
 ### The string does not contain the answer
 
@@ -107,7 +107,7 @@ And it compounded: the "cheapest offer" widget ranks by parsed price, so the bro
 
 The new merchant's export simply trimmed trailing zeros — `1299.00` became `1299`, and their German shop sent `1.299`. A year of cents-heavy feeds had never touched that branch: *one separator, three digits, no decimals*.
 
-## Why the tests were green
+## 🧪 Why the tests were green
 
 - Every fixture had cents: `"1,299.00"`, `"9,99"`, `"€ 1.234,56"`. The ambiguous shape `"1,299"` never appeared once.
 - The assertions compared the helper's output with a number produced by the same helper. The test asserted the bug was consistent with itself.
@@ -128,7 +128,7 @@ const CASES = [
 
 Two of those five fail against the heuristic, and they fail in the same direction — which is exactly the shape of the production incident.
 
-## How we found it
+## 🔬 How we found it
 
 Reproduce, then compare readings:
 
@@ -156,7 +156,7 @@ The new merchant's `median_ratio` was `0.0010`, to four decimals, across 4,000 r
 
 The control experiment that settled it: re-run the same feed with the separator taken from the merchant's declared locale instead of from the string. Same rows, same numbers, zero outliers.
 
-## The fix
+## 🩹 The fix
 
 The rule: **a price string is not a price. It is a claim about a number, in a convention that has to come from somewhere else.**
 
@@ -296,7 +296,7 @@ if (digits(back) !== digits(raw)) throw new Error(`round trip failed: ${raw} →
 
 With the old helper, `1,299` parsed to `130` and formatted back as `1.30`: digits `130` against `1299`. The gate would have stopped the very first bad row. Its false positives (Swiss `1'299.–`, whose source carries no cents at all) are not noise — they are the list of formats your parser does not actually support yet, which is exactly what you want to learn on day one rather than on the day merchandising calls.
 
-## Neighbouring traps in the same family
+## 🕵️ Neighbouring traps in the same family
 
 - **`1299` with no separator at all is also ambiguous** — €12.99 in a cents-feed, €1,299 in a units-feed. Only the feed contract can tell you which; a parser that "just multiplies by 100" picks the wrong one half the time.
 - **Some feeds use `,` for the group separator in the JSON and `.` in the CSV.** Same merchant, two exports, two conventions. Per-endpoint config, not per-merchant.
@@ -305,7 +305,7 @@ With the old helper, `1,299` parsed to `130` and formatted back as `1.30`: digit
 
 ---
 
-## Takeaways (checklist)
+## ✅ Takeaways (checklist)
 
 1.  **`1,299` is not decidable from the string.** Comma-grouping and decimal-comma produce different readings and both are legal; only the sender's convention can settle it.
 2.  **Three digits after the only separator is the ambiguity signature.** Detect it (`\d+[.,]\d{3}$`), don't resolve it.
