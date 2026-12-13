@@ -31,7 +31,8 @@ io.observe(sentinel);   // ← observed against the viewport by default
 
 ## 💡 The mechanics of the bug
 
-By default, an IntersectionObserver's **root is the viewport** (technically `null` root = the top-level document viewport). Intersection is computed against that root's box — a sentinel "visible in the viewport" can still be *outside the scrollport* of the inner container the user actually scrolls, or vice versa: the sentinel can be within the viewport but below the container's visible bottom, so the callback's timing never matches the user's scrolling.
+> [!IMPORTANT]
+> By default, an IntersectionObserver's **root is the viewport** (technically `null` root = the top-level document viewport). Intersection is computed against that root's box — a sentinel "visible in the viewport" can still be *outside the scrollport* of the inner container the user actually scrolls, or vice versa: the sentinel can be within the viewport but below the container's visible bottom, so the callback's timing never matches the user's scrolling.
 
 The fix is a one-property change that everyone forgets because the demo scrolls the document.
 
@@ -46,6 +47,9 @@ const io = new IntersectionObserver((entries) => {
 });
 // rootBounds is the VIEWPORT rect — not .panel's box
 ```
+
+> [!TIP]
+> Log `rootBounds` first — it shows which box the observer is actually using, and the wrong box is the whole diagnosis.
 
 Scroll the inner container: the callback doesn't fire when the sentinel crosses the panel's bottom, only when it crosses the window's.
 
