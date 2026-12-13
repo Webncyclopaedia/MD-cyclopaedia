@@ -32,6 +32,27 @@ h1 { font-family: "BrandDisplay", Georgia, serif; }
 
 The fallback (Georgia) and the webfont have different metrics — the browser reserves space for the fallback's line boxes, then re-lays-out everything when the real font swaps in.
 
+The map of the swap jump:
+
+```text
+first visit: webfont not cached
+    │
+    ▼
+paint with the fallback font (Georgia)     ← text visible immediately
+    │
+    ▼
+brand.woff2 finishes downloading
+    │
+    ▼
+every painted text box is re-measured
+    │
+    ▼
+different ascent / descent / advance widths
+    │
+    ▼
+headline wraps differently, buttons shift down   ← the CLS spike
+```
+
 ## 💡 The mechanics of the bug
 
 Text renders immediately with the fallback while the webfont downloads (font-display's default behavior in most browsers is effectively "swap"). When the font arrives, every text box is re-measured: different ascent/descent/advance widths change line wrapping and element heights. > [!IMPORTANT]
