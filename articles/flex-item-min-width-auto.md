@@ -12,7 +12,12 @@
 
 > **TL;DR:** Every flex/grid item defaults to `min-width: auto` — the width of its widest unbreakable piece of content. `flex: 1` shrinks only down to that minimum, so a long email/URL pushes the document wider than the viewport. Cure: `min-width: 0` on the item (on every level of a nested chain) plus `overflow-wrap: anywhere` if the string should wrap. Never patch it with `overflow-x: hidden` on the root — that hides the symptom and adds new bugs.
 
+<details>
+<summary>🧾 Case background (click to expand)</summary>
+
 > A real-world case: Vite + React SPA, a dark portfolio landing page. The contacts block is a list of rows: an icon on the left, a link on the right. Desktop — perfect. iPhone 11 — the page could be dragged sideways, the header "floated" off the screen edge, and the whole layout looked a few pixels wider than the device. Nothing in the CSS looked wrong. Nothing was wrong — it was working exactly as specified.
+
+</details>
 
 ## 🐛 Symptom
 
