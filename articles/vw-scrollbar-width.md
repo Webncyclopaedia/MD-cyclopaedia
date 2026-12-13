@@ -10,6 +10,8 @@
 | **Root cause** | `100vw` is defined against the viewport *including* the scrollbar, while `%` excludes it — so `100vw` overflows by the scrollbar width, and the resulting horizontal scrollbar is self-sustaining |
 | **Fix in one line** | `width: 100%` for flow content; fixed overlays via `inset: 0`; `scrollbar-gutter: stable` for pages that oscillate |
 
+> **TL;DR:** `100vw` is defined against the viewport *including* the vertical scrollbar, while `%` widths resolve against the content box *excluding* it — so a `100vw` element overflows by the scrollbar width, creating exactly the horizontal scrollbar whose existence makes `100vw` wrong. A self-sustaining loop that hides on short pages. Cure: `width: 100%` for flow content, `position: fixed; inset: 0` for true overlays, and `scrollbar-gutter: stable` where the page toggles between scrollable and not.
+
 > A real-world case: a Vite + React landing. A hero section set to `width: 100vw` — "full viewport width, simple". On any page that scrolls vertically, a horizontal scrollbar appears: the layout is exactly the width of the vertical scrollbar too wide.
 
 ## 🐛 Symptom
