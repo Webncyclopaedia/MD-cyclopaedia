@@ -61,6 +61,27 @@ The trigger combination:
 2.  The overlay's `z-index` only orders it **inside that ancestor's context**;
 3.  That ancestor competes with its own siblings using the ancestor's own position in the stack — which is "somewhere in the middle", not 9999.
 
+The map of where `9999` gets neutralized:
+
+```text
+.menu declares z-index: 9999
+    │
+    ▼
+nearest stacking context = .card__actions  (transform: translateZ(0))
+    │
+    ▼
+9999 orders .menu only INSIDE that context  ← "king of a tiny kingdom"
+    │
+    ▼
+.card__actions itself: unpositioned, z-index: auto in the root context
+    │
+    ▼
+second .card comes later in the DOM → paints after the whole subtree
+    │
+    ▼
+the menu is buried under the neighbour      ← 9999 never leaves the box
+```
+
 ## 💡 The mechanics of the bug
 
 > [!IMPORTANT]
