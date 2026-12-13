@@ -33,7 +33,8 @@ Chrome and Firefox implement **scroll anchoring**: when content *above* the curr
 
 ## 💡 The mechanics of the bug
 
-Scroll anchoring is a good feature fighting bad layout. It anchors to an element in the current viewport and, after any DOM change that would shift it, adjusts `scrollTop` to keep it in place. Two cases break the illusion:
+> [!IMPORTANT]
+> Scroll anchoring is a good feature fighting bad layout. It anchors to an element in the current viewport and, after any DOM change that would shift it, adjusts `scrollTop` to keep it in place. Two cases break the illusion:
 
 1.  **Unsized media**: before the image loads, its box is `0px` tall; when it loads, the flow grows by the image height — but the *browser already compensated* for intermediate layout states during loading, so the final position is wrong by whatever it over-corrected.
 2.  **Dynamic insertions/removals** (banners, consent dialogs, collapsed accordions): the anchor is re-chosen and the adjustment lands on a different element than the user tracks.
@@ -71,7 +72,8 @@ Surgical options when the changing element is legitimate:
 .banner-zone { overflow-anchor: none; }  /* don't anchor to the banner */
 ```
 
-`overflow-anchor: none` on `html` disables the feature entirely (Firefox users know it) — a blunt instrument; prefer fixed dimensions. The `content-visibility: auto` sections need the same reservation via `contain-intrinsic-size`.
+> [!CAUTION]
+> `overflow-anchor: none` on `html` disables the feature entirely (Firefox users know it) — a blunt instrument; prefer fixed dimensions. The `content-visibility: auto` sections need the same reservation via `contain-intrinsic-size`.
 
 ---
 
