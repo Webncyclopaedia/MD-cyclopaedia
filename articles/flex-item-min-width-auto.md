@@ -89,7 +89,8 @@ The horizontal scroll disappears, so the ticket is closed. But:
 - on iOS Safari this exact pair of rules on `html` + `body` can kill document scrolling entirely — see [the previous entry in this series](./scroll-safari-freeze.md);
 - `overflow-x: hidden` on a wrapper (not the root) creates a scroll container, which silently breaks `position: sticky` inside it.
 
-The symptom gets hidden, the cause stays, and a second, nastier bug is added on top. This is the classic shape of a subtle bug: **the workaround is more expensive than the fix.**
+> [!CAUTION]
+> The symptom gets hidden, the cause stays, and a second, nastier bug is added on top. This is the classic shape of a subtle bug: **the workaround is more expensive than the fix.**
 
 ## 🔬 How we found it
 
@@ -127,7 +128,10 @@ One declaration:
 }
 ```
 
-If you want the long string to actually wrap instead of being ellipsized, use `overflow-wrap: anywhere` — and note the trap: `overflow-wrap: break-word` (and `word-break: break-word`) allow a break in the rendered text but **do not change the min-content size**, so the flex item still refuses to shrink and the overflow survives. `anywhere` does change the intrinsic size, which is exactly what's needed here:
+If you want the long string to actually wrap instead of being ellipsized, use `overflow-wrap: anywhere`:
+
+> [!WARNING]
+> The trap: `overflow-wrap: break-word` (and `word-break: break-word`) allow a break in the rendered text but **do not change the min-content size** — so the flex item still refuses to shrink and the overflow survives. `anywhere` does change the intrinsic size, which is exactly what's needed here.
 
 ```css
 .contact__body {
