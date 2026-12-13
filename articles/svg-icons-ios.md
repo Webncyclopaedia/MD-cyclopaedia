@@ -3,6 +3,13 @@
 
 # Icons that iPhone "eats": iOS WebKit and percentage sizes on inline SVG
 
+| 🪪 Bug passport | |
+| :--- | :--- |
+| **Symptom** | Inline SVG icons render squashed/clipped inside round flex buttons, only on iPhone |
+| **Environment** | Every iPhone browser (all WebKit/WKWebView): inline SVG sized with CSS `%` inside a flex container |
+| **Root cause** | iOS WebKit resolves percentage sizes on an inline SVG inside flex differently from Blink/Gecko → wrong box, then clipped by the round container |
+| **Fix in one line** | Replace `%` with explicit sizes: `width`/`height` attributes or CSS px on the SVG itself |
+
 > A follow-up in the series on mobile WebKit surprises. The case: a dark portfolio landing page (Vite + React), round social buttons in the contacts block. On desktop and Android — perfect; on iPhone the Telegram and WhatsApp icons looked "eaten": collapsed, cropped, with broken geometry. Device — iPhone 11.
 
 ## Symptom
