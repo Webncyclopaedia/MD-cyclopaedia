@@ -35,6 +35,27 @@ A horizontal scrollbar appears on every page tall enough to scroll vertically, a
 
 Classic trigger: a page that mostly fits (no scrollbar) but has one long section — the hero is fine on the short pages, and breaks on the long one.
 
+The map of the self-sustaining loop:
+
+```text
+page tall enough to scroll vertically
+    │
+    ▼
+vertical scrollbar takes ~15px of the content area
+    │
+    ▼
+100vw = 1300          (viewport, scrollbar included)
+    │
+    ▼
+content box = 1285    (what % resolves against)
+    │
+    ▼
+hero: 1300 inside 1285 → 15px overflow
+    │
+    ▼
+horizontal scrollbar appears   ← whose existence justifies 100vw being wrong
+```
+
 ## 🔬 How we found it
 
 ```js
