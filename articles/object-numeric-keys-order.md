@@ -34,6 +34,30 @@ Object.keys(steps);
 
 Any object keyed by numeric strings — steps, tabs, priorities, counters, ids stored as "1", "2".
 
+The map of the two-pass iteration:
+
+```text
+const steps = { intro, "1", "2", "10", notes }
+    │
+    ▼
+Object.keys / iteration begins
+    │
+    ▼
+pass 1: integer-like keys → ascending numeric
+    │
+    ▼
+"1", "2", "10"                        ← hoisted, sorted numerically
+    │
+    ▼
+pass 2: string keys → insertion order
+    │
+    ▼
+"intro", "notes"
+    │
+    ▼
+result: ["1", "2", "10", "intro", "notes"]   ← literal order ignored
+```
+
 ## 💡 The mechanics of the bug
 
 The spec (since ES2015) defines property order precisely, and it is not insertion order for everything:
