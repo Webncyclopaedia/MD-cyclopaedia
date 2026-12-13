@@ -59,6 +59,30 @@ The trigger combination:
 3.  **Content with a wide "minimum"** — an unbreakable string (email, URL, hash, long word), a `<pre>` block, a table, a wide image, a nested `display: flex` row;
 4.  **A viewport narrower than that minimum.**
 
+The map of where the horizontal scroll is born:
+
+```text
+flex container, item with flex: 1
+    │
+    ▼
+content: an unbreakable string (hello@verylongdomainname.example)
+    │
+    ▼
+flex-basis: 0%  +  flex-shrink: 1   → "shrink to fit"
+    │
+    ▼
+min-width: auto (the default!)      → "but never below min-content: 214px"
+    │
+    ▼
+item stays at min-content width
+    │
+    ▼
+container overflows, nothing clips it
+    │
+    ▼
+overflow escapes to the document    ← sideways scroll on the page
+```
+
 ## 💡 The mechanics of the bug
 
 `flex: 1` is shorthand for `flex: 1 1 0%`: grow 1, shrink 1, base size 0. Reading that, you'd expect the item to shrink to whatever space is left. But there is a second rule that overrides the shrinking — **the automatic minimum size**.
