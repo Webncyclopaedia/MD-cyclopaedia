@@ -31,7 +31,8 @@ toast.success("Import complete"); // ← fires immediately
 
 ## 💡 The mechanics of the bug
 
-`await` suspends the *current* async function until its promise settles — it doesn't suspend the caller of the function containing it. Inside a `forEach` callback, `await` suspends that callback only; `forEach` has already moved on. The practical consequences:
+> [!IMPORTANT]
+> `await` suspends the *current* async function until its promise settles — it doesn't suspend the caller of the function containing it. Inside a `forEach` callback, `await` suspends that callback only; `forEach` has already moved on. The practical consequences:
 
 1.  **No completion signal** — nothing aggregates the per-row promises, so "done" is declared before anything is done.
 2.  **Concurrency by accident** — all saves start at once (a burst of requests), which can trip rate limits or violate row-order dependencies.
@@ -45,8 +46,8 @@ rows.forEach(async () => { await saveRow(row); });
 console.log(Date.now() - t0);        // ~0ms — the loop "finished" instantly
 ```
 
-The zero-milliseconds measurement is the whole diagnosis: an async loop that truly awaited would take at least the sum (or the max) of the awaited times.
-
+> [!TIP]
+> The zero-milliseconds measurement is the whole diagnosis: an async loop that truly awaited would take at least the sum (or the max) of the awaited times.
 ## 🩹 The fix
 
 Wait for each row (sequential — when order or rate limits matter):
