@@ -10,6 +10,8 @@
 | **Root cause** | Debounce throttles requests but HTTP guarantees no response ordering — a setter that trusts arrival order paints whatever resolves last |
 | **Fix in one line** | `AbortController` to cancel the request + an `alive` flag (or monotonic request id) checked at paint time |
 
+> **TL;DR:** Debounce protects the server from a request per keystroke — it says nothing about response order. On a slow network an older query's response can arrive last, and a setter that trusts arrival order paints stale results with no error anywhere. Cure: cancel the outdated request with `AbortController` and, at paint time, verify the response is still current (`alive` flag or monotonic request id) — never compare anything at request time.
+
 > A real-world case: Vite + React catalog with search-as-you-type, debounced at 300ms. A QA engineer types "notebook" fast and gets results for "note" — the request for the full word fired later, but its response arrived earlier than the response to an *older* query. The list flickers back to a narrower result set. No errors anywhere.
 
 ## 🐛 Symptom
