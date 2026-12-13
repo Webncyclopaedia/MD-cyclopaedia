@@ -37,7 +37,8 @@ iOS scrolls the **document** to reveal the focused field. If the document doesn'
 
 Two facts stack:
 
-1.  On iOS the keyboard is an overlay: the layout viewport keeps its size, and the focused element can sit outside the *visual* viewport while being perfectly inside the layout viewport.
+1.  > [!IMPORTANT]
+> On iOS the keyboard is an overlay: the layout viewport keeps its size, and the focused element can sit outside the *visual* viewport while being perfectly inside the layout viewport.
 2.  Safari's automatic "scroll the focused element into view" targets the document scroller. In an inner-scroll-container layout, that scroller is not the document, so the reveal either no-ops or scrolls the wrong container.
 
 The companion trap: reading `window.innerHeight` tells you nothing about what the user can see — `visualViewport.height` (shrunken by the keyboard) and `visualViewport.offsetTop` are the honest numbers.
@@ -72,7 +73,8 @@ function revealFocusedField() {
 document.addEventListener("focusin", () => setTimeout(revealFocusedField, 300));
 ```
 
-The 300ms grace accounts for iOS's own scroll-into-view attempt and the keyboard animation. Alternatives: give the document back its scroll (drop the app-shell `height: 100%; overflow: hidden`) so Safari's native reveal works, or switch the layout to `interactive-widget=resizes-content`-style behavior where supported.
+> [!TIP]
+> The 300ms grace is not magic: iOS runs its own scroll-into-view attempt and the keyboard animation first — fire the correction after both. Alternatives: give the document back its scroll (drop the app-shell `height: 100%; overflow: hidden`) so Safari's native reveal works, or switch the layout to `interactive-widget=resizes-content`-style behavior where supported.
 
 ---
 
