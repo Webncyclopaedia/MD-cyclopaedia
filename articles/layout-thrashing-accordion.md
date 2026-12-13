@@ -3,6 +3,13 @@
 
 # The accordion that lagged: layout thrashing from read-write loops
 
+| 🪪 Bug passport | |
+| :--- | :--- |
+| **Symptom** | Janky animation/scroll exactly where the custom positioning code runs; Performance shows a sawtooth of Recalculate Style + Layout per frame |
+| **Environment** | Any loop interleaving layout reads (`offsetTop/Height`, `getBoundingClientRect`, `getComputedStyle`) with layout-invalidating writes |
+| **Root cause** | A read after a write forces synchronous layout of the whole document — once per loop iteration instead of once per frame |
+| **Fix in one line** | Batch reads, then writes; cache measurements across frames; prefer `ResizeObserver`/`IntersectionObserver` over polling |
+
 > A real-world case: a Vite + React dashboard where a script positions tooltips and resizes panels in a loop: read `offsetHeight`, set a style, read the next element's `offsetTop`, set another style… The page drops to 20fps while scrolling. DevTools Performance shows a waterfall of purple "Recalculate Style" blocks — one per loop iteration.
 
 ## Symptom
