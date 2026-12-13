@@ -88,6 +88,29 @@ JSON.stringify(JSON.parse(body));
 // '{"id":1234567890123456800}'  ← a round trip mutates the ID
 ```
 
+The map of two orders collapsing into one number:
+
+```text
+Postgres: two orders
+    1234567890123456789  ACME GmbH
+    1234567890123456788  Nordwind AG        ← distinct rows
+    │
+    ▼
+API: {"id": 1234567890123456789}           ← JSON numbers, wire is honest
+    │
+    ▼
+JSON.parse → IEEE-754 double (53-bit significand)
+    │
+    ▼
+at ~1.5×10^18 the gap between doubles is 256
+    │
+    ▼
+...789 and ...788 → the SAME double        ← indistinguishable
+    │
+    ▼
+one number rendered twice                  ← duplicate key, wrong order opens
+```
+
 If that rounded ID is then used in `PATCH /orders/:id`, `DELETE /orders/:id`, a cache key, or a `Map`, you are addressing an ID that does not exist — or, when the gap swallowed a neighbour, an ID that belongs to a different order.
 
 ## 🕵️ The sneakiest part: the console agrees with the bug
