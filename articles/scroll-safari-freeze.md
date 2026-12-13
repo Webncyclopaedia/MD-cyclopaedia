@@ -10,6 +10,8 @@
 | **Root cause** | Rigid fixed-height root + two competing scroll containers (`html` and `body` both clipped): iOS WebKit blocks document touch scrolling |
 | **Fix in one line** | Delete the `height: 100%` JS hack and take `overflow-x` off the document root (clip wrappers with `overflow-x: clip` instead) |
 
+> **TL;DR:** On iOS Safari, `height: 100%` on `html`/`body` (a legacy JS hack) plus `overflow-x: hidden` on both roots creates two competing scroll containers — the engine can't decide who scrolls the document, so touch scrolling dies. Cure: delete the JS height hack, take `overflow-x` off the document root, and clip horizontal overflow on content wrappers with `overflow-x: clip`.
+
 > A real-world case: Vite + React SPA, a dark landing page with an SVG hero at `100svh`, deployed on Vercel. Test device — iPhone 11. Everything worked perfectly on desktop — the problem showed up only on the phone, and only in Safari.
 
 ## 🐛 Symptom
