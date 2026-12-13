@@ -12,7 +12,12 @@
 
 > **TL;DR:** IndexedDB transactions auto-commit — they stay active only for the current task and its microtasks. Any `await` that resolves in a later task (`fetch`, `setTimeout`, another DB request) returns control to an already-committed transaction: `put` throws `TransactionInactiveError` or silently loses data. Cure: async work first, `db.transaction(...)` last, one synchronous burst of requests, `await tx.done`. Beware: a test mock that resolves immediately (microtask) hides the bug completely.
 
+<details>
+<summary>🧾 Case background (click to expand)</summary>
+
 > A real-world case: an offline-first project dashboard (Vite + React + `idb`), desktop. Every project is stored in IndexedDB and synced when the network is available. The "Save" button worked for weeks. Then it started throwing `TransactionInactiveError: Failed to execute 'put' on 'IDBObjectStore': The transaction has finished.` — intermittently. Retry always helped. Tests were green the whole time.
+
+</details>
 
 ## 🐛 Symptom
 
