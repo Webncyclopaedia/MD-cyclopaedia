@@ -12,7 +12,7 @@
 
 > A real-world case: Vite + React SPA, a dark landing page. In the footer there's a subscribe form — one email field and a button, 14px type, straight from the design system. On desktop and on Android everything is fine. On iPhone 11, tapping the field makes the whole page jump to ~1.4×, the footer slides out of view, and after the keyboard closes the page snaps back with a jolt. Nothing in the form is broken. The browser is doing exactly what Apple told it to.
 
-## Symptom
+## 🐛 Symptom
 
 Three complaints arrived, all describing the same thing in different words:
 
@@ -27,7 +27,7 @@ Two details that shaped the diagnosis:
 1.  **Android does not do this.** Chrome on Android never auto-zooms on focus, so "it works on Android" proves nothing.
 2.  **It reproduced in every iOS browser** — Safari, Firefox, Chrome — because on iPhone they all run WebKit. Same as [the icon bug](./svg-icons-ios.md): one engine, one behaviour, four different app icons.
 
-## When it appears
+## ⚙️ When it appears
 
 One declaration is enough:
 
@@ -53,7 +53,7 @@ The trigger combination:
 }
 ```
 
-## The mechanics of the bug
+## 💡 The mechanics of the bug
 
 WebKit decides, on focus, whether the control is legible at the current scale. If the computed font size is under 16px, it treats the field as too small to type into and zooms the visual viewport until the text is roughly 16px tall. At a 14px font that's a ~1.14× zoom; combined with the browser's own minimum, users typically perceive something closer to 1.3–1.4×.
 
@@ -65,7 +65,7 @@ What makes the aftermath messy:
 
 This is not a bug in the app. It's a deliberate accessibility feature: the browser refuses to let you type into an unreadably small field. The mistake is on the design side — the design system chose 14px for form controls, and nobody checked it on a phone.
 
-## The "fix" that breaks the site for real users
+## ⚠️ The "fix" that breaks the site for real users
 
 The answer you'll find in the first ten search results:
 
@@ -80,7 +80,7 @@ It looks like a one-line fix, and on some iOS versions it even works. But:
 - **Apple has been ignoring these flags since iOS 10.** `user-scalable=no` is not honoured any more; the site owner doesn't get to decide that. So the "fix" is unreliable *and* harmful.
 - **It's a symptom-level patch.** The real defect — 14px form controls — remains, along with the tiny tap targets that usually come with it.
 
-## How we found it
+## 🔬 How we found it
 
 Two checks in the Safari console on the live page, no DevTools required:
 
@@ -99,7 +99,7 @@ The control experiment that closed it: bump the field to `font-size: 16px` in De
 
 A useful habit: when a bug is described as "the page jumps / gets huge / goes off-screen", check `visualViewport` before touching CSS. `window.innerWidth` will happily tell you everything is normal while the user is staring at a magnified fragment of the page.
 
-## The fix
+## 🩹 The fix
 
 Make the control legible at its natural size:
 
@@ -159,7 +159,7 @@ The reliable check is not "did I write 16px somewhere" but "what does `getComput
 
 ---
 
-## Takeaways (checklist)
+## ✅ Takeaways (checklist)
 
 1.  **iOS WebKit auto-zooms on focus when a form control's computed font size is below 16px.** The zoom changes `visualViewport.scale`, not the layout viewport — no `resize` event, no media query re-evaluation.
 2.  **Fix the font size, not the viewport.** `maximum-scale=1, user-scalable=no` disables pinch-zoom (a WCAG 1.4.4 failure), is ignored by modern iOS anyway, and leaves the real defect in place.
