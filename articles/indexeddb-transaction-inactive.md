@@ -63,9 +63,11 @@ Read that again, because it explains everything:
 - `await Promise.resolve()` — **survives**. Microtasks drain before the transaction is deactivated.
 - `await fetch(...)`, `await new Promise(r => setTimeout(r, 0))`, `await someOtherDbRequest`, `await import(...)`, `await file.text()` — **kills it**. Each of these resolves in a *later task*, which means the current task ended, which means the transaction committed.
 
-That's why the bug is intermittent. The fast path (data already in memory, promise resolved synchronously) stayed inside the microtask checkpoint and worked. The slow path (a real network round trip) yielded to the event loop and the transaction was gone. Same function, two lifetimes.
+> [!IMPORTANT]
+> That's why the bug is intermittent. The fast path (data already in memory, promise resolved synchronously) stayed inside the microtask checkpoint and worked. The slow path (a real network round trip) yielded to the event loop and the transaction was gone. Same function, two lifetimes.
 
-And the trap in the test suite: `fetch` was mocked with `vi.fn().mockResolvedValue(meta)`. A resolved promise is a microtask. **The tests were green because the mock was faster than reality.** The bug was never reachable in the test environment — a test double that resolves immediately can hide an entire class of lifetime bugs.
+> [!WARNING]
+> And the trap in the test suite: `fetch` was mocked with `vi.fn().mockResolvedValue(meta)`. A resolved promise is a microtask. **The tests were green because the mock was faster than reality.** The bug was never reachable in the test environment — a test double that resolves immediately can hide an entire class of lifetime bugs.
 
 ## 🔪 The second trap: `onsuccess` is not `oncomplete`
 
@@ -112,7 +114,8 @@ await new Promise((r) => setTimeout(r, 0));
 tx2.objectStore("projects").put({ id: "task" }); // TransactionInactiveError
 ```
 
-The control experiment: move the `fetch` above `db.transaction(...)`. Error gone, permanently. Cause confirmed, not guessed.
+> [!TIP]
+> The control experiment: move the `fetch` above `db.transaction(...)`. Error gone, permanently. Cause confirmed, not guessed.
 
 ## 🩹 The fix
 
