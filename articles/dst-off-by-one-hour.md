@@ -53,6 +53,23 @@ t.toString();
 // because 03:00 became 02:00 overnight.
 ```
 
+The map of one boundary, two directions:
+
+```text
+Oct 25 (EU): clocks go back, 03:00 → 02:00
+    │
+    ▼
+"tomorrow at 09:00", scheduled as now + 24h from today 09:00
+    │
+    ▼
++24h lands on tomorrow 10:00 local          ← the wall clock moved, the math didn't
+    │
+    ├── reminder fires at 10:00             ← an hour LATE
+    │
+    └── spring direction is the mirror:
+         +24h lands at 08:00 local          ← an hour EARLY
+```
+
 Compare `new Date(y, m, d + 1, 9)` (calendar) with `now + 86400000` (arithmetic) across the boundary — the two disagree by an hour.
 
 ## 🩹 The fix
