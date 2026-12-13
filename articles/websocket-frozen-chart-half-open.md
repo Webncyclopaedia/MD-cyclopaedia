@@ -10,6 +10,8 @@
 | **Root cause** | The connection goes half-open: the middlebox drops the idle flow silently, and TCP/browser have no liveness signal — `OPEN` is a local flag, not proof of life |
 | **Fix in one line** | Application-level heartbeat (below the shortest idle timeout) + watchdog that force-closes on silence → `onclose` → existing reconnect |
 
+> **TL;DR:** A middlebox (load balancer, proxy, NAT) silently drops an idle WebSocket after ~60s, and TCP/browser have no liveness signal: `readyState` stays `OPEN`, `onclose` never fires, `send()` doesn't throw — half-open, frozen chart, no errors. Cure: application-level `ping`/`pong` every ≤20s plus a watchdog that closes the socket after ~55s of silence, so your existing `onclose` reconnect kicks in; probe `visibilitychange` for throttled background tabs.
+
 > A real-world case: a trading dashboard (Vite + React + a candlestick chart) streaming live trades over WebSocket. Desktop, office network, behind a load balancer. Users reported "the chart is frozen" — the last candle stops moving, the price in the header goes stale, but the page is alive: buttons work, navigation works, no error toast, no reconnect. Refreshing fixes it instantly. It happens after a few minutes of sitting on the page, and always on the same floor of the building.
 
 ## 🐛 Symptom
