@@ -12,11 +12,11 @@
 
 > A real-world case: a Vite + React OAuth flow. The "Sign in with Provider" button fetches the auth URL from the backend, then calls `window.open(authUrl)` with the response. On desktop it works — sometimes. On other machines and in Safari it never opens: no window, no error the user can see, and the promise rejects with `NotAllowedError`. The code "worked in staging", where the backend answered in 20ms.
 
-## Symptom
+## 🐛 Symptom
 
 `window.open` silently returns `null` (or the promise-based variant rejects): no popup, no warning the user understands, no console error unless you look. The same code works when the preceding step is fast — which makes it look flaky. Popup-blocked notifications, if any, appear in the address bar and are missed.
 
-## When it appears
+## ⚙️ When it appears
 
 ```ts
 async function signIn() {
@@ -27,13 +27,13 @@ async function signIn() {
 
 `window.open` called **outside the user-activation window**: after an `await`, a timer, or any async gap between the click and the call. Popup blockers allow `window.open` only in the direct call stack of a user gesture.
 
-## The mechanics of the bug
+## 💡 The mechanics of the bug
 
 Popups are the classic abuse vector, so browsers gate them on **user activation** — the same budget that gates the Clipboard API and fullscreen. The activation is consumed or expires across async boundaries: an `await` on a network round trip ends the "transient activation", and the subsequent `window.open` is treated as programmatic. Safari is the strictest; Chrome allows a short grace period; Firefox varies.
 
 The reliable pattern is to invert the order: open the popup **first** (synchronously in the click handler), then fill it. The popup starts as a blank window you own; nothing can be blocked because the gesture is live.
 
-## How we found it
+## 🔬 How we found it
 
 ```js
 button.addEventListener("click", async () => {
@@ -45,7 +45,7 @@ button.addEventListener("click", async () => {
 
 Open before awaiting, and `w` is a real window in every engine.
 
-## The fix
+## 🩹 The fix
 
 Open synchronously, navigate later:
 
@@ -62,7 +62,7 @@ Alternatives when the popup pattern is unacceptable: top-level redirect (`locati
 
 ---
 
-## Takeaways (checklist)
+## ✅ Takeaways (checklist)
 
 1.  `window.open` is allowed only within the user-activation window — an `await` before it usually voids the gesture.
 2.  Blocked popups fail silently: `null` return, a rejected promise, maybe an address-bar hint — always check the return value.
