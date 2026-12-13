@@ -31,12 +31,8 @@ Any `setTimeout`/`setInterval`-based heartbeat, countdown, or poll — plus "sil
 ## 💡 The mechanics of the bug
 
 Browsers budget timer execution per page: hidden tabs get their timers aligned to whole seconds (Chrome), then to once per minute after a few minutes (Chrome's "intensive throttling"), and Safari goes further under Low Power Mode. The intent is battery life; the effect is that a timer is no longer a clock.
-
-Three corollaries bite production code:
-
-1.  **Drift**: the interval fires *late*, and each late fire reschedules relative to the late fire — errors accumulate.
-2.  **Burst**: a chain of `setTimeout(fn, 0)` or several elapsed intervals can execute back-to-back when the page becomes visible, hammering the server in a spike.
-3.  **Silence**: a watchdog or heartbeat built on a 5s timer in a hidden tab simply never runs on schedule — see also the WebSocket article in this series.
+> [!IMPORTANT]
+> Three corollaries bite production code: drift (each late fire reschedules relative to the late fire, so errors accumulate), burst (several elapsed callbacks execute back-to-back when the page becomes visible, hammering the server), and silence (a 5s heartbeat in a hidden tab simply never runs on schedule).
 
 ## 🔬 How we found it
 
