@@ -3,7 +3,14 @@
 
 # The headline that jumped when the font arrived: FOUT and layout shift
 
-> A real-world case: a Vite + React marketing site with a custom display font loaded via `@font-face`. On first visit the page renders in the fallback font, then swaps to the brand font a second later — and the whole hero reflows: the headline wraps differently, buttons shift down, CLS metrics light up. Mobile users see a second jump when the font arrives mid-scroll.
+| 🪪 Bug passport | |
+| :--- | :--- |
+| **Symptom** | Text renders in the fallback font, then reflows when the webfont arrives — wrapping changes, buttons shift, CLS spikes; clean on repeat visits |
+| **Environment** | `@font-face` without `font-display` / a metric-compatible fallback; text painted before the font finishes downloading |
+| **Root cause** | The swap re-measures every painted text box — different ascent/descent/advance widths change line wrapping and element heights |
+| **Fix in one line** | `font-display: optional` (or `swap` with a metric-matched fallback via `size-adjust`/overrides) + `<link rel="preload">` so the decision happens before first paint |
+
+> A real-world case: a Vite + React marketing site with a custom display font loaded via `@font-face`. On first visit the page renders in the fallback font, then swaps to the brand font a second later — and the whole hero reflows: the headline wraps differently, buttons shift down, CLS metrics light up.
 
 ## Symptom
 
