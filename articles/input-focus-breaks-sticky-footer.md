@@ -11,7 +11,12 @@
 
 > **TL;DR:** Android Chrome shrinks the real window height when the virtual keyboard opens (and fires `resize`), so any `sticky`/`fixed; bottom-0` element re-anchors to the keyboard's top edge and blocks the form — while iOS treats the keyboard as an overlay and keeps the layout intact. Cure: declare `interactive-widget=resizes-content` in the viewport meta to keep the layout unaffected; for legacy WebViews, toggle a class on focus/blur to un-stick the footer while the keyboard is up.
 
+<details>
+<summary>🧾 Case background (click to expand)</summary>
+
 > A real-world case: Next.js + Tailwind CSS PWA, a light checkout page with a sticky CTA button at the bottom. Google Pixel 7. The layout uses a classic flexbox container where the action button is pinned to the bottom using sticky bottom-0. The symptom appears only in Chrome on Android; mobile Firefox and iOS devices handle the interaction perfectly.
+
+</details>
 
 ## 🐛 Symptom
 
