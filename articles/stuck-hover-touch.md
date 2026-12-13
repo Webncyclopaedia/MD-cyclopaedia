@@ -3,6 +3,13 @@
 
 # The menu that stays open: stuck `:hover` on touch screens
 
+| 🪪 Bug passport | |
+| :--- | :--- |
+| **Symptom** | A hover dropdown opens on the first tap and never closes; half the screen stays covered |
+| **Environment** | Touch devices (iPad, Android tablets): a CSS-only `:hover` dropdown |
+| **Root cause** | Touch browsers apply and pin `:hover` on tap — no "pointer left" event exists to clear it |
+| **Fix in one line** | Gate hover rules behind `@media (hover: hover) and (pointer: fine)` and provide a click/focus path to the same state |
+
 > A real-world case: a Next.js store with a dropdown mega-menu that opens on `:hover`. Desktop is flawless. On iPad and Android tablets, after a customer taps the menu, it never closes — no matter where they tap afterwards. Half the screen stays covered by a dropdown that "belongs" to nobody.
 
 ## Symptom
