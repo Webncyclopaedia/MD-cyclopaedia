@@ -52,6 +52,32 @@ The trigger combination:
 
 No transaction, no write, no error at the `put` call site that tells you *why*.
 
+The map of the two lifetimes of the same function:
+
+```text
+db.transaction(...)                    transaction opens, ACTIVE
+    │
+    ▼
+await fetch(...)  ── later task ──►    control returns to the event loop
+    │                                  no pending requests → AUTO-COMMIT
+    ▼
+store.put(...)                         TransactionInactiveError
+                                       (or: try/catch swallows it
+                                        → "Saved" toast, no data)
+```
+
+versus the fast path that hides the bug:
+
+```text
+db.transaction(...)                    ACTIVE
+    │
+    ▼
+await Promise.resolve()  ── microtask ──►  drains BEFORE deactivation
+    │
+    ▼
+store.put(...)                         works
+```
+
 ## 💡 The mechanics of the bug
 
 IndexedDB transactions have no `commit()`. They **auto-commit**, and the rule is a lifetime, not a method call:
