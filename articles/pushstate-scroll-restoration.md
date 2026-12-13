@@ -3,7 +3,14 @@
 
 # The list that opened mid-page: SPA navigation and scroll restoration
 
-> A real-world case: a Vite + React SPA. The user scrolls a long catalog to item #400, opens the product page, presses Back — and lands on the catalog **at the top**. Then the team "fixed" it with `scrollTo(0, …)` on route change, and now *forward* navigation into a product page opens it scrolled to where the list was. Two navigations, two opposite bugs, one missing concept: scroll restoration ownership.
+| 🪪 Bug passport | |
+| :--- | :--- |
+| **Symptom** | Back lands at the top instead of the remembered position — or a new page inherits the previous page's scroll; sometimes both |
+| **Environment** | SPAs with client routing: browser per-entry restoration, the router's `scrollTo`, and async content growth all fight over one scroll position |
+| **Root cause** | Scroll ownership is split; "scrollTo(0,0) on every navigation" fires on Back too, and a restored scroll lands before content has height |
+| **Fix in one line** | Branch on PUSH vs POP; `history.scrollRestoration = "manual"`; remember position per history key; restore after the content has height |
+
+> A real-world case: a Vite + React SPA. The user scrolls a long catalog to item #400, opens the product page, presses Back — and lands on the catalog **at the top**.
 
 ## Symptom
 
