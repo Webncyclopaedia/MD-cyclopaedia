@@ -1,0 +1,68 @@
+[⬅ Back to articles](../README.md)
+
+
+# The headline that jumped when the font arrived: FOUT and layout shift
+
+> A real-world case: a Vite + React marketing site with a custom display font loaded via `@font-face`. On first visit the page renders in the fallback font, then swaps to the brand font a second later — and the whole hero reflows: the headline wraps differently, buttons shift down, CLS metrics light up. Mobile users see a second jump when the font arrives mid-scroll.
+
+## Symptom
+
+Flash of unstyled text (FOUT): the page paints with a fallback font, then re-renders with the webfont, shifting layout around every text block. Cumulative Layout Shift spikes exactly when the font finishes loading. Repeat visits are clean (cached font), which hides the bug from developers.
+
+## When it appears
+
+```css
+@font-face {
+  font-family: "BrandDisplay";
+  src: url("/fonts/brand.woff2") format("woff2");
+  /* no font-display; no metric-compatible fallback */
+}
+
+h1 { font-family: "BrandDisplay", Georgia, serif; }
+```
+
+The fallback (Georgia) and the webfont have different metrics — the browser reserves space for the fallback's line boxes, then re-lays-out everything when the real font swaps in.
+
+## The mechanics of the bug
+
+Text renders immediately with the fallback while the webfont downloads (font-display's default behavior in most browsers is effectively "swap"). When the font arrives, every text box is re-measured: different ascent/descent/advance widths change line wrapping and element heights. The layout shift is proportional to how much text is already painted and how different the metrics are.
+
+The variables you control: **when** the swap happens (`font-display: swap | block | optional`), **how close** the fallback's metrics are to the webfont's (`size-adjust`, `ascent-override`, `ascent`/`descent` matched locally), and **whether** the font is preloaded so the swap happens before first paint.
+
+## How we found it
+
+DevTools → Performance with "Web Vitals" enabled: a layout shift record at the font-arrival timestamp; click it to see the shifted elements (the headline). Lighthouse's CLS breakdown names the font swap. Network throttling to "Slow 4G" makes the shift visible to the naked eye.
+
+## The fix
+
+```css
+@font-face {
+  font-family: "BrandDisplay";
+  src: url("/fonts/brand.woff2") format("woff2");
+  font-display: optional;          /* swap only if it arrives before first paint */
+  size-adjust: 105%;               /* tune the fallback to match metrics */
+  ascent-override: 90%;
+  descent-override: 22%;
+}
+```
+
+Plus the delivery half:
+
+```html
+<link rel="preload" href="/fonts/brand.woff2" as="font" type="font/woff2" crossorigin>
+```
+
+`font-display: optional` eliminates the post-paint shift entirely (font or no font, no swap); `swap` is acceptable only with a metric-matched fallback and preloading. Generate the overrides with a tool (e.g., from the font's metrics) rather than eyeballing them — the goal is that fallback and webfont wrap text identically, so the swap is invisible.
+
+---
+
+## Takeaways (checklist)
+
+1.  FOUT is a layout-shift generator: the swap re-measures every painted text box.
+2.  `font-display: optional` trades "always webfont" for "never shift"; `swap` needs a metric-matched fallback to be safe.
+3.  Preload the font so the decision happens before first paint, not after.
+4.  `size-adjust` / `ascent-override` / `descent-override` make the fallback metric-compatible — the swap becomes invisible.
+5.  Verify with CLS in Lighthouse/DevTools on a throttled network and a cold cache; repeat visits hide the bug.
+
+
+[⬅ Back to articles](../README.md)
