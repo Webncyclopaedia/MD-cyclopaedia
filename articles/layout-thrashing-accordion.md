@@ -10,6 +10,8 @@
 | **Root cause** | A read after a write forces synchronous layout of the whole document — once per loop iteration instead of once per frame |
 | **Fix in one line** | Batch reads, then writes; cache measurements across frames; prefer `ResizeObserver`/`IntersectionObserver` over polling |
 
+> **TL;DR:** Reading a layout property after a layout-invalidating write forces synchronous reflow of the whole document — so a loop that interleaves reads and writes recomputes layout once per iteration instead of once per frame. The cost is O(document) per forced reflow, not per item. Cure: batch reads, then writes; measure once and reuse (`ResizeObserver` beats per-frame polling); prefer CSS transforms over `top/left`.
+
 > A real-world case: a Vite + React dashboard where a script positions tooltips and resizes panels in a loop: read `offsetHeight`, set a style, read the next element's `offsetTop`, set another style… The page drops to 20fps while scrolling. DevTools Performance shows a waterfall of purple "Recalculate Style" blocks — one per loop iteration.
 
 ## 🐛 Symptom
