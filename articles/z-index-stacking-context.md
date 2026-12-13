@@ -63,7 +63,8 @@ The trigger combination:
 
 ## 💡 The mechanics of the bug
 
-`z-index` is not a global "bring to front" button. It's a **local** ordering key: it sorts elements **within one stacking context**, and nothing else. A stacking context is an independent paint unit — everything inside it is composited as a single layer, and no descendant can escape it, no matter what number it carries.
+> [!IMPORTANT]
+> `z-index` is not a global "bring to front" button. It's a **local** ordering key: it sorts elements **within one stacking context**, and nothing else. A stacking context is an independent paint unit — everything inside it is composited as a single layer, and no descendant can escape it, no matter what number it carries.
 
 The spec has a list of things that create a stacking context. Every one of them is a property somebody added for an unrelated reason:
 
@@ -134,7 +135,8 @@ function stackingTrail(el) {
 console.table(stackingTrail(document.querySelector(".menu")));
 ```
 
-The output names the element and the property. In our case it was one line: `.card__actions` — `transform`. The control experiment is one click: uncheck `transform` in DevTools and the menu jumps above the neighbour instantly. Cause confirmed, not guessed.
+> [!TIP]
+> The output names the element and the property. In our case it was one line: `.card__actions` — `transform`. The control experiment is one click: uncheck `transform` in DevTools and the menu jumps above the neighbour instantly. Cause confirmed, not guessed.
 
 ## 🩹 The fix
 
@@ -220,7 +222,8 @@ If restructuring is off the table, the working (but fragile) trick is to give th
 }
 ```
 
-It works, and it's exactly the kind of fix that breaks the moment a second overlay opens in another card. Treat it as a stopgap.
+> [!WARNING]
+> It works, and it's exactly the kind of fix that breaks the moment a second overlay opens in another card. Treat it as a stopgap.
 
 ---
 
