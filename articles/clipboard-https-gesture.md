@@ -3,6 +3,13 @@
 
 # The copy button that worked only over HTTPS: Clipboard API permissions
 
+| 🪪 Bug passport | |
+| :--- | :--- |
+| **Symptom** | The "Copy" button does nothing: `navigator.clipboard` is `undefined` (http), or `writeText` rejects with `NotAllowedError` (gesture/permission) |
+| **Environment** | Clipboard API gated twice: secure context (only `localhost` is exempt from HTTPS) and live user activation; Safari stricter still |
+| **Root cause** | Clipboard write is a powerful capability — browsers gate it by secure context and require the call within the user gesture; an `await` before `writeText` can drop the activation |
+| **Fix in one line** | Feature-detect `isSecureContext`; call `writeText` synchronously inside the click handler; keep `execCommand("copy")` as the fallback; show real failure feedback |
+
 > A real-world case: a Vite + React tool deployed on an internal staging host over plain HTTP. The "Copy config" button worked in the office (behind an https-terminating proxy) and silently failed for a colleague hitting the server directly: `navigator.clipboard` is `undefined`, `writeText` rejects with `NotAllowedError`. In Safari it also demanded a real user gesture. Same code, three different failure modes.
 
 ## Symptom
