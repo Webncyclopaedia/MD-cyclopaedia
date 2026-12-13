@@ -30,7 +30,8 @@ A horizontal scrollbar appears on every page tall enough to scroll vertically, a
 
 ## 💡 The mechanics of the bug
 
-`vw` units are defined against the viewport *including* the scrollbar area. The vertical scrollbar eats 10–17px of the content area (per platform/browser), but `100vw` doesn't know that. An element sized `100vw` inside that narrower content area overflows by the scrollbar width — creating exactly the horizontal scrollbar whose existence justifies `100vw` being wrong. A self-sustaining loop, and a layout that is "always a few px too wide".
+> [!IMPORTANT]
+> `vw` units are defined against the viewport *including* the scrollbar area. The vertical scrollbar eats 10–17px of the content area (per platform/browser), but `100vw` doesn't know that. An element sized `100vw` inside that narrower content area overflows by the scrollbar width — creating exactly the horizontal scrollbar whose existence justifies `100vw` being wrong. A self-sustaining loop, and a layout that is "always a few px too wide".
 
 Classic trigger: a page that mostly fits (no scrollbar) but has one long section — the hero is fine on the short pages, and breaks on the long one.
 
@@ -42,7 +43,8 @@ innerWidth;                              // 1300 (includes scrollbar)
 // hero computed width: 1300 → 15px wider than its container
 ```
 
-Or in DevTools: the horizontal scrollbar appears on tall pages only, and `100vw` elements measure wider than `100%` siblings.
+> [!TIP]
+> Compare `documentElement.clientWidth` with `innerWidth` — the difference is the scrollbar width, and that one line is the diagnosis.
 
 ## 🩹 The fix
 
