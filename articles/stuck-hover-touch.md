@@ -30,7 +30,8 @@ Touch devices emulate `:hover` on first tap: the browser needs somewhere to deli
 
 ## 💡 The mechanics of the bug
 
-CSS `:hover` is defined for pointing devices with a hover-capable pointer. Touch screens have none, but the browser still applies `:hover` on tap — the element "captures" the hover state on the first touch and holds it until something else steals it (another tap on a hoverable element) or the page changes.
+> [!IMPORTANT]
+> CSS `:hover` is defined for pointing devices with a hover-capable pointer. Touch screens have none, but the browser still applies `:hover` on tap — the element "captures" the hover state on the first touch and holds it until something else steals it (another tap on a hoverable element) or the page changes.
 
 Two consequences:
 
@@ -41,7 +42,8 @@ Two consequences:
 
 ## 🔬 How we found it
 
-In desktop DevTools, toggle device emulation with a touch pointer: tap the menu, then tap another item — the first menu stays open. Inspect the trigger in the Elements pane: `:hover` is still highlighted. State pinned, no event to clear it.
+> [!TIP]
+> In desktop DevTools, toggle device emulation with a touch pointer: tap the menu, then tap another item — the first menu stays open. Inspect the trigger in the Elements pane: `:hover` is still highlighted. State pinned, no event to clear it.
 
 ## 🩹 The fix
 
