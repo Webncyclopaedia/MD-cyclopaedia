@@ -12,7 +12,12 @@
 
 > **TL;DR:** iOS will not start inline playback with sound without a user gesture: autoplay requires the `muted` content attribute and inline requires `playsinline` — and Low Power Mode disables autoplay entirely, even muted. Cure: set both attributes on the element (setting `video.muted = true` from JS after load is too late), catch the rejected `play()` promise (`NotAllowedError`) and render a real tap-to-play fallback.
 
+<details>
+<summary>🧾 Case background (click to expand)</summary>
+
 > A real-world case: a Vite + React landing page with a hero loop video — `<video autoplay>`. On desktop and Android it plays silently and beautifully. On iPhone it shows the first frame and stops. Adding `autoplay` again, "fixing" React props, preloading — nothing. The video only starts after the user taps the big custom play button that was supposed to be decorative.
+
+</details>
 
 ## 🐛 Symptom
 
