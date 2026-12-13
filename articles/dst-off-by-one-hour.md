@@ -3,7 +3,14 @@
 
 # The reminder that fired an hour late: DST and "tomorrow"
 
-> A real-world case: a React reminder app. Users set a reminder for "tomorrow at 09:00". In late October (EU) and early November (US), every reminder scheduled for the DST transition morning fired **an hour late** — or, for users on the other side of the shift, an hour early. The scheduler code is deterministic; the calendar is not.
+| 🪪 Bug passport | |
+| :--- | :--- |
+| **Symptom** | Reminders scheduled for "tomorrow 09:00" fire an hour late (or early) — exactly on DST transition mornings, twice a year, in timezone bands |
+| **Environment** | Any `Date`-based schedule: millisecond arithmetic (`now + 24h`) or mixed UTC-server/local-client pipelines across a DST boundary |
+| **Root cause** | "Tomorrow at 9" is calendar math, `Date + 24h` is clock math — across spring-forward/fall-back they differ by an hour in either direction |
+| **Fix in one line** | Calendar roll via `setDate` then `setHours`; one explicit timezone per field end to end; timezone-aware materialization for long-lived schedules |
+
+> A real-world case: a React reminder app. Users set a reminder for "tomorrow at 09:00". In late October (EU) and early November (US), every reminder scheduled for the DST transition morning fired **an hour late**. The scheduler code is deterministic; the calendar is not.
 
 ## Symptom
 
