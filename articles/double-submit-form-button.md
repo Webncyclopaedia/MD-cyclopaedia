@@ -31,12 +31,14 @@ Every user action produces two identical requests, milliseconds apart. Sometimes
 
 ## 💡 The mechanics of the bug
 
-The button's activation behaviour is part of the platform: a `type="submit"` button both fires `click` and triggers form submission (which fires `submit`). Handlers on both ends that both do network work will both run. React devs used to `onClick={...}` on `<div>`s forget the default; the bug usually appears when a plain button is pasted into an existing form, or a form wraps a previously standalone block.
+> [!IMPORTANT]
+> The button's activation behaviour is part of the platform: a `type="submit"` button both fires `click` and triggers form submission (which fires `submit`). Handlers on both ends that both do network work will both run. React devs used to `onClick={...}` on `<div>`s forget the default; the bug usually appears when a plain button is pasted into an existing form, or a form wraps a previously standalone block.
 
 Variants of the same family:
 
 - `type="submit"` button plus a `click` listener that calls `fetch` and never prevents — double submit;
-- pressing Enter in a text input submits the form, while the button's `click` handler was assumed to be "the" path;
+> [!TIP]
+> Pressing Enter in a text input submits the form too — test keyboard submission, not only clicks.
 - `form.submit()` called from `onSubmit` itself (bypassing validation and re-triggering logic).
 
 ## 🔬 How we found it
