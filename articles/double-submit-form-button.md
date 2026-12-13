@@ -12,11 +12,11 @@
 
 > A real-world case: a Next.js checkout. The "Pay" button lives inside a `<form>`, and its `onClick` calls the payment API directly — without `preventDefault`. The user clicks once. The network tab shows **two** POSTs. Two charges, one click.
 
-## Symptom
+## 🐛 Symptom
 
 Every user action produces two identical requests, milliseconds apart. Sometimes only one completes before the page navigates — so the bug looks like a random double charge, or "sometimes the page reloads and loses the form".
 
-## When it appears
+## ⚙️ When it appears
 
 ```tsx
 <form onSubmit={submitOrder}>
@@ -27,7 +27,7 @@ Every user action produces two identical requests, milliseconds apart. Sometimes
 
 `<button>` inside a form defaults to `type="submit"`. The click handler runs *and* the browser submits the form, which runs `onSubmit` — the same payload goes out twice unless `preventDefault` is called somewhere.
 
-## The mechanics of the bug
+## 💡 The mechanics of the bug
 
 The button's activation behaviour is part of the platform: a `type="submit"` button both fires `click` and triggers form submission (which fires `submit`). Handlers on both ends that both do network work will both run. React devs used to `onClick={...}` on `<div>`s forget the default; the bug usually appears when a plain button is pasted into an existing form, or a form wraps a previously standalone block.
 
@@ -37,7 +37,7 @@ Variants of the same family:
 - pressing Enter in a text input submits the form, while the button's `click` handler was assumed to be "the" path;
 - `form.submit()` called from `onSubmit` itself (bypassing validation and re-triggering logic).
 
-## How we found it
+## 🔬 How we found it
 
 Open the Network tab, click once: two identical POSTs. Or log both ends:
 
@@ -47,7 +47,7 @@ onSubmit={() => console.log("submit")}
 // one click → "click" then "submit"
 ```
 
-## The fix
+## 🩹 The fix
 
 One intent, one handler. Decide who owns submission:
 
@@ -65,7 +65,7 @@ For every non-submitting button inside a form (edit, copy, preview), `type="butt
 
 ---
 
-## Takeaways (checklist)
+## ✅ Takeaways (checklist)
 
 1.  A `<button>` inside a `<form>` is `type="submit"` by default — its `click` handler plus native submission both run.
 2.  Non-submitting buttons in forms must declare `type="button"` explicitly.
