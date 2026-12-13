@@ -3,6 +3,13 @@
 
 # The flex item that refuses to shrink: `min-width: auto` and the horizontal scroll on mobile
 
+| 🪪 Bug passport | |
+| :--- | :--- |
+| **Symptom** | The page is 10–40px wider than the viewport: sideways drag, "drunk" layout, fixed header drifts off-screen |
+| **Environment** | Any browser (not WebKit-specific): a `flex: 1` item holding an unbreakable string (email, URL) |
+| **Root cause** | `min-width: auto` on a flex item resolves to the content's min-content width — `flex-shrink` can't go below it, so the item refuses to shrink |
+| **Fix in one line** | `min-width: 0` on the flex/grid item (every level of the chain); `overflow-wrap: anywhere` to actually break the string |
+
 > A real-world case: Vite + React SPA, a dark portfolio landing page. The contacts block is a list of rows: an icon on the left, a link on the right. Desktop — perfect. iPhone 11 — the page could be dragged sideways, the header "floated" off the screen edge, and the whole layout looked a few pixels wider than the device. Nothing in the CSS looked wrong. Nothing was wrong — it was working exactly as specified.
 
 ## Symptom
