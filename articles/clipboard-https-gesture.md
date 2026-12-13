@@ -10,6 +10,8 @@
 | **Root cause** | Clipboard write is a powerful capability — browsers gate it by secure context and require the call within the user gesture; an `await` before `writeText` can drop the activation |
 | **Fix in one line** | Feature-detect `isSecureContext`; call `writeText` synchronously inside the click handler; keep `execCommand("copy")` as the fallback; show real failure feedback |
 
+> **TL;DR:** Clipboard write is gated twice: the API exists only in secure contexts (`navigator.clipboard` is `undefined` over plain http) and the call must happen within the user's gesture — an `await` between click and copy can drop the activation on some engines, and Safari demands the gesture directly. Cure: feature-detect `window.isSecureContext`, call `writeText` synchronously inside the click handler (prep the text first), keep the `execCommand("copy")` legacy path as the fallback — and report failures instead of a silent button.
+
 > A real-world case: a Vite + React tool deployed on an internal staging host over plain HTTP. The "Copy config" button worked in the office (behind an https-terminating proxy) and silently failed for a colleague hitting the server directly: `navigator.clipboard` is `undefined`, `writeText` rejects with `NotAllowedError`. In Safari it also demanded a real user gesture. Same code, three different failure modes.
 
 ## 🐛 Symptom
