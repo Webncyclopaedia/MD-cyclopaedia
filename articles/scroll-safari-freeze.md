@@ -42,7 +42,8 @@ The trigger combination:
 1.  **`height: 100%` on `<html>` and `<body>`** (not `min-height`) — the root becomes a rigidly fixed box, and all content "overflows" it;
 2.  **`overflow-x: hidden` on `html` and `body` at the same time.** Per spec, when one axis is `hidden`, the other computes to `auto` — so _both_ html and body claim the role of scroll container, and on top of that the clip propagates to the viewport. In iOS WebKit this creates a conflict of scrolling models: the engine can't decide who scrolls the document.
 
-iOS Safari scrolls the document relative to the viewport with rubber-band logic, and when the root is a clipping box of fixed height, touch scrolling of the document is simply blocked. Chrome/Blink forgives this configuration; WebKit doesn't.
+> [!IMPORTANT]
+> iOS WebKit scrolls the document relative to the viewport with rubber-band logic. When the root is a clipping box of fixed height, touch scrolling of the document is simply blocked — and unlike Chrome/Blink, WebKit doesn't forgive this configuration.
 
 ## 🔬 How we diagnosed it (a method worth reusing)
 
@@ -54,7 +55,8 @@ getComputedStyle(document.body).overflowX
 window.scrollTo(0, 2000); window.scrollY   // 0 with a live scrollHeight = scrolling is broken
 ```
 
-And the control experiment that closed the diagnosis: right on the live page, `document.body.style.height = ""` — scrolling instantly came back to life. The cause was confirmed, not guessed.
+> [!TIP]
+> The control experiment that closed the diagnosis: right on the live page, run `document.body.style.height = ""` — scrolling instantly came back to life. The cause was confirmed, not guessed.
 
 ## 🩹 The fix
 
