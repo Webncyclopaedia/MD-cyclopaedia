@@ -3,6 +3,13 @@
 
 # Two subscriptions in dev: StrictMode double-invokes your effects
 
+| 🪪 Bug passport | |
+| :--- | :--- |
+| **Symptom** | In `npm run dev`, sockets, analytics pings and API calls from effects happen twice; production is single |
+| **Environment** | React 18+ with `StrictMode` in development: effects with subscriptions whose setup/cleanup don't mirror |
+| **Root cause** | StrictMode intentionally mounts → unmounts → remounts every component in dev, running each effect twice to expose remount-unsafe code |
+| **Fix in one line** | Make every setup/cleanup pair a perfect mirror (same references); keep StrictMode on as the leak detector |
+
 > A real-world case: Vite + React 18 app. In development, every WebSocket connection and every analytics event arrives twice. Production is clean. Someone "fixed" it by removing `StrictMode` — and quietly deleted the guard that would have caught a real bug three months later.
 
 ## Symptom
