@@ -10,6 +10,8 @@
 | **Root cause** | Cookies without `SameSite` default to `Lax` — cross-site subresource requests carry no cookie; Safari/Brave block or partition harder |
 | **Fix in one line** | `SameSite=None; Secure` (the pair is mandatory) + `Partitioned` (CHIPS) for durability under third-party blocking; plan a first-party fallback |
 
+> **TL;DR:** Cookies without `SameSite` default to `Lax`: they travel with top-level navigations but **not** with cross-site subresource requests — which is exactly what an embedded app's API calls are. The session cookie never leaves the iframe, the API answers 401, and the embed loops on the login page. Cure: `SameSite=None; Secure` (the pair is mandatory — `None` without `Secure` is rejected outright), `Partitioned` (CHIPS) to survive third-party-cookie blocking, and a fallback plan for environments that block all third-party storage.
+
 > A real-world case: a SaaS dashboard embedded as an `<iframe>` inside customers' portals. One Monday, every embedded session broke at once: users could log in directly on the SaaS domain, but inside the iframe the auth cookie was simply never sent. The deploy was on the SaaS side; the cookie line changed by one attribute.
 
 ## 🐛 Symptom
