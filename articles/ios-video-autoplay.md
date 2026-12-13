@@ -3,6 +3,13 @@
 
 # The video that never started: autoplay on iOS needs `muted` and `playsinline`
 
+| 🪪 Bug passport | |
+| :--- | :--- |
+| **Symptom** | A hero `<video autoplay>` plays on desktop/Android but stays on the poster frame on iPhone; `play()` rejects with `NotAllowedError` |
+| **Environment** | iOS Safari (and WKWebView apps): programmatic or attribute autoplay of inline video |
+| **Root cause** | iOS policy: autoplay is allowed only for `muted` videos with the `playsinline` attribute — and Low Power Mode disables autoplay entirely |
+| **Fix in one line** | Put `muted` and `playsinline` as attributes on the element; catch the rejected `play()` and show a real play affordance |
+
 > A real-world case: a Vite + React landing page with a hero loop video — `<video autoplay>`. On desktop and Android it plays silently and beautifully. On iPhone it shows the first frame and stops. Adding `autoplay` again, "fixing" React props, preloading — nothing. The video only starts after the user taps the big custom play button that was supposed to be decorative.
 
 ## Symptom
