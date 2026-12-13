@@ -41,6 +41,27 @@ The card carries an innocent decoration:
 
 Open the modal while the pointer is still over the card, and the card's hover transform is active.
 
+The map of where "fixed" stops meaning fixed:
+
+```text
+pointer enters the card
+    │
+    ▼
+.card gets transform: translateY(-4px) scale(1.02)
+    │
+    ▼
+.card becomes the CONTAINING BLOCK for fixed descendants
+    │
+    ▼
+user clicks "Details" → modal: position: fixed; inset: 0
+    │
+    ▼
+inset: 0 resolves against .card's box, not the viewport
+    │
+    ▼
+modal floats where the card is, scrolls away   ← "fixed" that isn't
+```
+
 ## 💡 The mechanics of the bug
 
 `position: fixed` positions an element against the viewport — but only when no ancestor establishes a **containing block** for it. > [!IMPORTANT]
