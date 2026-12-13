@@ -10,6 +10,8 @@
 | **Root cause** | Browsers budget timers per page for battery life — a timer is not a clock, and a hidden tab's schedule is approximate at best |
 | **Fix in one line** | Schedule from a wall-clock grid, compute elapsed time from timestamps, slow down on `visibilityState === "hidden"` and catch up server-side |
 
+> **TL;DR:** Browsers budget timers per page for battery life: a hidden tab's 30s `setInterval` degrades to once per minute, drifts, and bursts on return — a timer is not a clock. Cure: anchor the next tick to a wall-clock grid (`next = Date.now() + interval`), derive elapsed time from timestamps never from tick counts, pause or slow down when `document.visibilityState === "hidden"`, and let the server fill the gap with `since`.
+
 > A real-world case: a React dashboard with a 30-second `setInterval` polling live prices. A customer leaves the tab open overnight; in the morning the chart shows a staircase of gaps — the poller fired every ~5 minutes, sometimes not for 20 minutes, while the tab sat in a background window. The server, meanwhile, logged a *burst* of requests exactly when the user came back.
 
 ## 🐛 Symptom
