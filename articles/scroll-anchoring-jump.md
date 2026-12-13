@@ -12,7 +12,12 @@
 
 > **TL;DR:** Scroll anchoring keeps what the user reads visually stable when content above the viewport changes size — but with unsized lazy media it over-corrects against intermediate zero-height layouts, and the page jumps with no user input. Cure: reserve space for every late-loading resource (`width`/`height` or `aspect-ratio`), or remove the changing subtree from anchoring with `overflow-anchor: none`. Reproduces only on a throttled network.
 
+<details>
+<summary>🧾 Case background (click to expand)</summary>
+
 > A real-world case: a Vite + React feed where images lazy-load without fixed dimensions. A user reads halfway down, the images above finish loading, and the page **yanks the viewport up** — the paragraph the user was reading jumps out from under their finger. It also fires the other way: an above-fold banner collapses, and everything shifts down mid-scroll.
+
+</details>
 
 ## 🐛 Symptom
 
