@@ -41,11 +41,13 @@ Three failure modes stack:
 2.  **The page doesn't listen for `controllerchange`** — even after activation, the already-loaded tab keeps running old JS until a second reload.
 3.  **Cache-first on `index.html`** — the HTML that would reference the new bundles is itself served from the old cache.
 
-The result: the update pipeline depends on an event ("user closes all tabs, then reloads") nobody designed and nobody can see.
+> [!IMPORTANT]
+> The update pipeline depends on an event ("user closes all tabs, then reloads") nobody designed and nobody can see.
 
 ## 🔬 How we found it
 
-In DevTools → Application → Service Workers: status "waiting to activate" for the new version, "skipWaiting" checkbox unticked. `navigator.serviceWorker.controller.scriptURL` still points at the old script. The Update tab shows the byte-diff the browser already fetched but cannot activate.
+> [!TIP]
+> In DevTools → Application → Service Workers: status "waiting to activate" for the new version, "skipWaiting" checkbox unticked. `navigator.serviceWorker.controller.scriptURL` still points at the old script. The Update tab shows the byte-diff the browser already fetched but cannot activate.
 
 ## 🩹 The fix
 
