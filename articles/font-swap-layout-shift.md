@@ -12,7 +12,12 @@
 
 > **TL;DR:** Text paints immediately with the fallback while the webfont downloads; when the font arrives, every painted text box is re-measured — different metrics change wrapping and heights, and CLS spikes at the swap. Cure: `font-display: optional` eliminates the post-paint shift entirely, or `swap` with a metric-matched fallback (`size-adjust`, `ascent-override`, `descent-override`) plus font preload so the swap happens before first paint. Repeat visits hide the bug — test cold and throttled.
 
+<details>
+<summary>🧾 Case background (click to expand)</summary>
+
 > A real-world case: a Vite + React marketing site with a custom display font loaded via `@font-face`. On first visit the page renders in the fallback font, then swaps to the brand font a second later — and the whole hero reflows: the headline wraps differently, buttons shift down, CLS metrics light up.
+
+</details>
 
 ## 🐛 Symptom
 
