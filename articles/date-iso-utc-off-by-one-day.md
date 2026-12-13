@@ -10,6 +10,8 @@
 | **Root cause** | A `Date` is a moment, not a day: date-only strings parse as midnight UTC, and any silent UTC↔local switch crosses the calendar day boundary for users offset from UTC |
 | **Fix in one line** | Keep calendar dates as `YYYY-MM-DD` strings end to end; if a `Date` is forced, build it from parts at local noon; one explicit timezone everywhere |
 
+> **TL;DR:** A `Date` is a moment in time, not a calendar day. `new Date("2026-03-01")` parses to midnight **UTC**, which is the evening of Feb 28 for users west of UTC (the day slides back on **display**); east of UTC the mirror bug bites on **save** (local-midnight `Date` + `toISOString()` stores the previous day). Cure: keep calendar dates as `YYYY-MM-DD` strings through the whole pipeline; if a `Date` is forced on you, build it from parts at local noon; choose one timezone and keep it explicit — or use `Temporal.PlainDate`.
+
 > A real-world case: a Vite + React booking app. The user picks **March 1** on the calendar. The server stores the clean string `"2026-03-01"`. The confirmation page shows... **February 28**. The database is correct. The network response is correct. Only the rendered page is wrong — and only for some users, in some parts of the world.
 
 ## 🐛 Symptom
