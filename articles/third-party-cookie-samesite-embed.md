@@ -32,6 +32,27 @@ Set-Cookie: session=abc123; Secure; HttpOnly
 > [!IMPORTANT]
 > `SameSite` governs whether a cookie travels with cross-site requests. Chrome's default (since 2020) is `Lax`: cookies are sent for top-level navigations but **not** for subresource requests from a cross-site frame. An embedded app's API calls are exactly that — cross-site subresources — so the session cookie never leaves the iframe. Safari's ITP and Firefox's ETP go further and partition or block third-party storage outright.
 
+The map of the withheld cookie:
+
+```text
+SaaS app embedded in a customer's portal (cross-site iframe)
+    │
+    ▼
+API call from the iframe carries… no Cookie header
+    │
+    ▼
+why: the session cookie was set without SameSite
+    │
+    ▼
+browser default: SameSite=Lax
+    │
+    ▼
+Lax sends cookies on top-level navigations only
+    │
+    ▼
+cross-site subresource → cookie withheld → 401 → login loop   ← the report
+```
+
 `SameSite=None; Secure` opts the cookie back in for embedding — with two hard requirements: the `Secure` flag (HTTPS only) and a browser still willing to store third-party cookies at all.
 
 ## 🔬 How we found it
