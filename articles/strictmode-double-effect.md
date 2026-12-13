@@ -12,11 +12,11 @@
 
 > A real-world case: Vite + React 18 app. In development, every WebSocket connection and every analytics event arrives twice. Production is clean. Someone "fixed" it by removing `StrictMode` — and quietly deleted the guard that would have caught a real bug three months later.
 
-## Symptom
+## 🐛 Symptom
 
 In `npm run dev`: two socket connections per tab, duplicate analytics pings, doubled API calls from effects, console logs printed in pairs. After `npm run build` + serve — everything single. Nothing throws; the app just does everything twice.
 
-## When it appears
+## ⚙️ When it appears
 
 ```tsx
 useEffect(() => {
@@ -28,7 +28,7 @@ useEffect(() => {
 
 React 18's `StrictMode` intentionally mounts → unmounts → remounts every component in development, to surface effects that are not resilient to remounting. Every effect setup runs twice.
 
-## The mechanics of the bug
+## 💡 The mechanics of the bug
 
 StrictMode is not a bug factory; it is a **simulator of a real lifecycle**. Components remount in production too — under `<Suspense>`, route transitions, error-boundary retries, or React's own offscreen/activation features. An effect that survives double-invocation in StrictMode will survive those as well.
 
@@ -36,7 +36,7 @@ The double subscription appears only when the effect *and* its cleanup disagree:
 
 The dangerous "fix" is deleting StrictMode: it hides the symptom and keeps the defect — the same code will leak on every real remount.
 
-## How we found it
+## 🔬 How we found it
 
 Add a log pair:
 
@@ -49,7 +49,7 @@ useEffect(() => {
 
 In dev you will see `open → close → open`. If between the two `open`s the cleanup does not undo exactly what the setup did, the effect is not remount-safe — and that is the finding, not the double log.
 
-## The fix
+## 🩹 The fix
 
 Make every setup/cleanup pair a perfect mirror:
 
@@ -69,7 +69,7 @@ Checklist per effect: every `addEventListener` has a matching `removeEventListen
 
 ---
 
-## Takeaways (checklist)
+## ✅ Takeaways (checklist)
 
 1.  StrictMode double-invokes effects in dev on purpose: it simulates a remount, not a glitch.
 2.  A "works once StrictMode is removed" app is an app with a remount-unsafe effect — the leak will surface in production.
