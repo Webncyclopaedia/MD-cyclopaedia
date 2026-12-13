@@ -30,6 +30,9 @@ The cache is intentionally aggressive, and it works *for* users — instant back
 
 Certain things opt pages **out** of bfcache (unloading fetches, `Cache-Control: no-store` on the main document in some engines, WebSocket misuse, `beforeunload` handlers), which is why some pages *do* refetch and their developers "never see the bug".
 
+> [!WARNING]
+> Disabling bfcache (`no-store`, unload handlers) is the nuclear option — it taxes every back-navigation of every user to fix one edge. Prefer revalidating on restore.
+
 ## 🔬 How we found it
 
 ```js
