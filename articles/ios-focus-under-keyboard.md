@@ -37,9 +37,32 @@ iOS scrolls the **document** to reveal the focused field. If the document doesn'
 
 Two facts stack:
 
-1.  > [!IMPORTANT]
-> On iOS the keyboard is an overlay: the layout viewport keeps its size, and the focused element can sit outside the *visual* viewport while being perfectly inside the layout viewport.
+1.  On iOS the keyboard is an overlay: the layout viewport keeps its size, and the focused element can sit outside the *visual* viewport while being perfectly inside the layout viewport.
 2.  Safari's automatic "scroll the focused element into view" targets the document scroller. In an inner-scroll-container layout, that scroller is not the document, so the reveal either no-ops or scrolls the wrong container.
+
+> [!IMPORTANT]
+> On iOS the keyboard is an overlay: the layout viewport keeps its size, and the focused element can sit outside the *visual* viewport while being perfectly inside the layout viewport.
+
+The map of the blind typing:
+
+```text
+tap an input in the lower half of the form
+    │
+    ▼
+iOS keyboard slides up as an OVERLAY
+    │
+    ▼
+layout viewport unchanged: window.innerHeight = 844
+    │
+    ▼
+visual viewport shrinks: visualViewport.height ≈ 445
+    │
+    ▼
+Safari's reveal targets the DOCUMENT scroller
+    │
+    ▼
+app shell: the document never scrolls → no reveal   ← user types blind
+```
 
 The companion trap: reading `window.innerHeight` tells you nothing about what the user can see — `visualViewport.height` (shrunken by the keyboard) and `visualViewport.offsetTop` are the honest numbers.
 
