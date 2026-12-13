@@ -12,11 +12,11 @@
 
 > A real-world case: a Next.js store with a dropdown mega-menu that opens on `:hover`. Desktop is flawless. On iPad and Android tablets, after a customer taps the menu, it never closes — no matter where they tap afterwards. Half the screen stays covered by a dropdown that "belongs" to nobody.
 
-## Symptom
+## 🐛 Symptom
 
 On a touch device, the first tap opens the hover dropdown. Tapping elsewhere does not close it. The menu only disappears after a reload or after tapping the trigger again — sometimes not even then. On desktop, the same menu closes perfectly the moment the pointer leaves.
 
-## When it appears
+## ⚙️ When it appears
 
 ```css
 .menu-item:hover .dropdown {
@@ -26,7 +26,7 @@ On a touch device, the first tap opens the hover dropdown. Tapping elsewhere doe
 
 Touch devices emulate `:hover` on first tap: the browser needs somewhere to deliver the "hover" state, and it sticks it to the tapped element. There is no "pointer left the element" event on touch, so nothing ever clears the state.
 
-## The mechanics of the bug
+## 💡 The mechanics of the bug
 
 CSS `:hover` is defined for pointing devices with a hover-capable pointer. Touch screens have none, but the browser still applies `:hover` on tap — the element "captures" the hover state on the first touch and holds it until something else steals it (another tap on a hoverable element) or the page changes.
 
@@ -37,11 +37,11 @@ Two consequences:
 
 `@media (hover: hover)` exists precisely to separate these worlds.
 
-## How we found it
+## 🔬 How we found it
 
 In desktop DevTools, toggle device emulation with a touch pointer: tap the menu, then tap another item — the first menu stays open. Inspect the trigger in the Elements pane: `:hover` is still highlighted. State pinned, no event to clear it.
 
-## The fix
+## 🩹 The fix
 
 Gate hover styles to hover-capable pointers:
 
@@ -67,7 +67,7 @@ Or let CSS do both worlds with `:focus-within` for keyboard/touch and `:hover` f
 
 ---
 
-## Takeaways (checklist)
+## ✅ Takeaways (checklist)
 
 1.  Touch browsers apply and keep `:hover` on tap — any hover-only UI will get stuck.
 2.  Wrap every `:hover` rule in `@media (hover: hover) and (pointer: fine)`.
