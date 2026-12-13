@@ -28,6 +28,30 @@ console.log(payload);         // { firstName: "Anna", middleName: undefined }
 
 Any optional field built conditionally (`obj.x = maybeUndefined`), spreads of partially-defined objects, or `?` chains that yield `undefined`.
 
+The map of the vanishing key:
+
+```text
+UI state: { firstName: "Anna", middleName: undefined }
+    │
+    ▼
+console.log(payload)          → middleName visible    ← the log lies
+    │
+    ▼
+JSON.stringify(payload)
+    │
+    ├── object value undefined → KEY DROPPED
+    └── array value undefined  → becomes null       ← the asymmetry
+    │
+    ▼
+wire: {"firstName":"Anna"}
+    │
+    ▼
+server PATCH semantics: missing key = no change
+    │
+    ▼
+cleared field keeps its old value after reload   ← the revert
+```
+
 ## 💡 The mechanics of the bug
 
 `JSON.stringify` **omits** `undefined`: as an object property value (dropped), as an array element (becomes `null` — inconsistent with objects!), and it is the reason `JSON.stringify({ a: () => {} })` returns `'{}'`. > [!NOTE]
