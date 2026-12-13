@@ -12,7 +12,12 @@
 
 > **TL;DR:** Every query param, attribute and storage read yields a string — and `"false"`, `"0"`, `" "` are all truthy, since only `false, 0, "", null, undefined, NaN` are falsy. The check works when the param is absent (`null` is falsy), so the happy path looks right and only the "explicitly off" state misbehaves. Cure: one explicit conversion helper (`v?.trim().toLowerCase() === "true"` or an accepted set), applied at the URL→state boundary, with `params.has()` where "absent" and "off" differ.
 
+<details>
+<summary>🧾 Case background (click to expand)</summary>
+
 > A real-world case: a React catalog reading URL params: `const featured = new URLSearchParams(location.search).get("featured")`. Toggling the filter appends `?featured=false` — and the filter switches on when the user switches it off.
+
+</details>
 
 ## 🐛 Symptom
 
