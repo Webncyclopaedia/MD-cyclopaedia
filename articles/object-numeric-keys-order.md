@@ -3,7 +3,14 @@
 
 # The steps that reordered themselves: integer-like keys sort first in JS objects
 
-> A real-world case: a React wizard where step configuration is an object keyed by step number: `{ "1": …, "2": …, "10": …, "3": … }`. The author listed keys in the intended order — and the UI showed steps as 1, 2, 3, 10 — wait, it showed 1, 2, 3, 10? No: it showed 1, 2, 3, 10 for values 1..3 and 10 — but "step 10" appeared *third*, before "step 4". Object key order, not the author's intent, decided.
+| 🪪 Bug passport | |
+| :--- | :--- |
+| **Symptom** | Object entries with integer-like keys (`"1"`, `"2"`, `"10"`) always come first in ascending numeric order, regardless of the literal's order |
+| **Environment** | Any object/`Record` keyed by numeric strings: steps, tabs, priorities, counters |
+| **Root cause** | The spec fixes key order: integer-like keys first (ascending), then strings by insertion, then symbols — identical in every engine |
+| **Fix in one line** | Use a `Map` (insertion order for all keys), non-numeric key prefixes, an explicit order array — or sort explicitly |
+
+> A real-world case: a React wizard where step configuration is an object keyed by step number. The author listed keys in the intended order — and the UI showed them in a different one. Object key order, not the author's intent, decided.
 
 ## Symptom
 
