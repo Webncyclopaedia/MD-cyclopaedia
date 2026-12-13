@@ -23,6 +23,21 @@ Everything here comes from shipped front-end work - SPA landing pages, Vite + Re
 | 13  | ⚖️ ["1,299" became €1.30: one separator, no locale](./articles/price-separator-ambiguity.md)                                           | A separator heuristic silently divides whole-euro prices by 1000                              |
 | 14  | 🔢 [The order that belonged to someone else: `JSON.parse` and integers above 2^53](./articles/json-bigint-id-precision-loss.md)        | 64-bit IDs sent as JSON numbers: `JSON.parse` rounds two orders into one key                 |
 | 15  | 🔢 [Chrome on Android: input focus breaks sticky footer positioning](./articles/input-focus-breaks-sticky-footer.md)        | the virtual keyboard slides up, and the sticky footer button "jumps" directly on top of the keyboard                 |
+| 16  | 🪟 [The modal that scrolled away: `position: fixed` inside a transformed ancestor](./articles/fixed-inside-transformed-parent.md) | A hover `transform` on a card becomes the containing block for the `fixed` modal inside it |
+| 17  | 🖱️ [The menu that stays open: stuck `:hover` on touch screens](./articles/stuck-hover-touch.md)                             | Touch devices pin `:hover` on tap, so a hover-only dropdown never closes |
+| 18  | 🏁 [The search that answered the wrong question: stale responses overwriting newer ones](./articles/search-race-stale-response.md) | Racing `fetch` responses arrive out of order and an older result paints last |
+| 19  | 👯 [Two subscriptions in dev: StrictMode double-invokes your effects](./articles/strictmode-double-effect.md)                | React 18 StrictMode double-mounts effects in dev, exposing non-remount-safe subscriptions |
+| 20  | 🔤 [10 sorts before 2: the default sort is alphabetical](./articles/sort-lexicographic.md)                                   | `sort()` without a comparator or with `NaN` from a string comparator permutes rows arbitrarily |
+| 21  | 📦 [The deploy that didn't happen: service worker serving last week's bundle](./articles/sw-stale-bundle.md)                 | Cache-first SW keeps every controlled tab on the old bundle until all tabs close |
+| 22  | ⌨️ [The form that submitted half a word: IME composition and the Enter key](./articles/ime-composition-enter.md)             | Enter during IME composition sends half-finished messages for CJK users |
+| 23  | ⏲️ [The poller that missed its minute: throttled timers in background tabs](./articles/background-tab-timer-drift.md)        | Hidden tabs throttle `setInterval` to minutes, drift and burst on return |
+| 24  | 🎬 [The video that never started: autoplay on iOS needs `muted` and `playsinline`](./articles/ios-video-autoplay.md)         | iOS refuses unmuted, non-inline, programmatic autoplay — and Low Power Mode kills it entirely |
+| 25  | 🧷 [The page that yanked itself up: scroll anchoring](./articles/scroll-anchoring-jump.md)                                   | Unsized media above the viewport makes scroll anchoring over-correct and the page jump |
+| 26  | 🧰 [The toolbar that grew margins: flex `gap` in old Safari](./articles/flex-gap-old-safari.md)                              | `gap` in flexbox is ignored by Safari < 14.1 while grid `gap` works on the same page |
+| 27  | 🫥 [The basket that vanished: `localStorage` in Safari private mode](./articles/safari-private-localstorage.md)              | Private mode throws `QuotaExceededError` on the first `setItem`, killing the rest of the handler |
+| 28  | ⏰ [The reminder that fired an hour late: DST and "tomorrow"](./articles/dst-off-by-one-hour.md)                            | "Tomorrow at 9" as clock math (`+24h`) shifts an hour across a DST boundary |
+| 29  | 📄 [The PDF that opened instead of downloading: the `download` attribute and cross-origin blobs](./articles/download-attribute-crossorigin.md) | Cross-origin `download` is a hint only — `Content-Disposition: attachment` decides |
+| 30  | 🔙 [The tab that came back from the dead: bfcache and stale pages](./articles/bfcache-stale-page.md)                         | Back/Forward restores the page from memory with zero network requests, stale state included |
 
 
 
