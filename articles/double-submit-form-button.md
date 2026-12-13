@@ -3,7 +3,14 @@
 
 # The order that was charged twice: a submit button inside a form
 
-> A real-world case: a Next.js checkout. The "Pay" button lives inside a `<form>`, and its `onClick` calls the payment API directly — without `preventDefault`. The user clicks once. The network tab shows **two** POSTs: the button's `click` handler fired, and then the native form submission re-ran the same request (the form's own `onSubmit` handler also posts). Two charges, one click.
+| 🪪 Bug passport | |
+| :--- | :--- |
+| **Symptom** | One click produces two identical requests, milliseconds apart; sometimes a reload loses the form |
+| **Environment** | A `<button>` (default `type="submit"`) with an `onClick` that does network work, inside a `<form>` with its own submit handler |
+| **Root cause** | Click handler and native form submission both run — two owners of the same intent |
+| **Fix in one line** | One owner of submission; `type="button"` for non-submitting buttons; idempotency keys server-side |
+
+> A real-world case: a Next.js checkout. The "Pay" button lives inside a `<form>`, and its `onClick` calls the payment API directly — without `preventDefault`. The user clicks once. The network tab shows **two** POSTs. Two charges, one click.
 
 ## Symptom
 
