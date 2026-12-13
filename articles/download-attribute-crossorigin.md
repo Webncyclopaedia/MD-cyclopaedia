@@ -3,6 +3,13 @@
 
 # The PDF that opened instead of downloading: the `download` attribute and cross-origin blobs
 
+| 🪪 Bug passport | |
+| :--- | :--- |
+| **Symptom** | "Download" links navigate to or preview the file instead of saving; the `download` attribute is right there in the markup |
+| **Environment** | A `download` attribute on a cross-origin `href` (files moved to a CDN or another domain) |
+| **Root cause** | The attribute is a same-origin-scoped hint: for cross-origin URLs the server's `Content-Disposition: attachment` header decides, not the page |
+| **Fix in one line** | Set `Content-Disposition: attachment` at the source; proxy through your own origin (BFF) when you can't; blobs stay same-origin |
+
 > A real-world case: a Next.js site with "Download report (PDF)" links pointing to a CDN. On desktop Chrome — clicking navigates to the PDF in a new tab instead of downloading. The `download` attribute is right there in the markup. On Safari it doesn't even open; it just re-loads the page. Files hosted on the same origin download perfectly.
 
 ## Symptom
