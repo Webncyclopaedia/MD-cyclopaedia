@@ -26,6 +26,28 @@ setInterval(() => {
 }, 30_000);
 ```
 
+The map of an overnight session:
+
+```text
+tab in the foreground: polls every 30s        ██████
+    │
+    ▼
+user switches away → throttling kicks in
+    │
+    ▼
+hidden: interval fires ~1/min                 █░░█░░░█░░░░░░░░░░█
+    then intensive: ~1 per several minutes    █░░░░░░░░░░░░░░░░░░░░░█
+    │
+    ▼
+each late fire reschedules the next           ← drift accumulates
+    │
+    ▼
+user returns → queued callbacks fire back-to-back
+    │
+    ▼
+server sees a request burst                   ← the spike in logs
+```
+
 Any `setTimeout`/`setInterval`-based heartbeat, countdown, or poll — plus "silent notification" features. Chrome, Firefox and Safari all throttle; the details differ, the direction doesn't.
 
 ## 💡 The mechanics of the bug
