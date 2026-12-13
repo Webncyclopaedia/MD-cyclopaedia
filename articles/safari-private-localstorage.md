@@ -12,11 +12,11 @@
 
 > A real-world case: a Next.js store. A customer in Safari private mode adds three items to the basket, goes to another tab to check a promo code, comes back — the basket is empty. No error in the UI; a `QuotaExceededError` sits in the console from page load. The basket logic is "write every change to localStorage", and every write silently failed from the first click.
 
-## Symptom
+## 🐛 Symptom
 
 In Safari private browsing (and some iOS "Lockdown"-style configurations), `localStorage.setItem` **throws** `QuotaExceededError` on the very first write. Because the throw happens inside an event handler that also updates state, any code after the `setItem` line in that handler never runs — the basket state may not even update in memory. Reads of `getItem` return `null` (or the pre-write value) without throwing.
 
-## When it appears
+## ⚙️ When it appears
 
 ```ts
 function addToBasket(item: Item) {
@@ -29,13 +29,13 @@ function addToBasket(item: Item) {
 
 The console at page load already shows the failed write from the hydration read-modify-write. Users hit it in Safari private mode; some enterprise MDM profiles produce the same error.
 
-## The mechanics of the bug
+## 💡 The mechanics of the bug
 
 Private browsing historically gave the page a **zero-quota ephemeral storage**: writes throw, reads see nothing. Safari never hidden this behind a feature flag — it's the documented failure mode. The error is a `DOMException` named `QuotaExceededError`, thrown synchronously.
 
 The damage is amplified by two habits: storage calls written inline in handlers (so the exception kills the rest of the handler), and `JSON.parse(localStorage.getItem(...) ?? "null")` patterns that read-before-write at mount, producing a stack trace in the console that everyone scrolls past because "it still works in Chrome".
 
-## How we found it
+## 🔬 How we found it
 
 ```js
 try { localStorage.setItem("__t", "1"); }
@@ -45,7 +45,7 @@ localStorage.getItem("__t");       // null
 
 Reproduce without a phone: Safari → File → New Private Window. The first interaction with the basket surfaces the throw; DevTools shows it in the Console as an uncaught exception in the handler.
 
-## The fix
+## 🩹 The fix
 
 Wrap storage in a safe facade that degrades to memory:
 
@@ -64,7 +64,7 @@ Then audit the code path for the real sin: **business logic must not depend on s
 
 ---
 
-## Takeaways (checklist)
+## ✅ Takeaways (checklist)
 
 1.  In Safari private mode, `localStorage.setItem` throws `QuotaExceededError` on every write; `getItem` returns null silently.
 2.  An unguarded `setItem` inside a handler kills everything after it in that handler — toasts and analytics included.
