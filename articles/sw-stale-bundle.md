@@ -10,6 +10,8 @@
 | **Root cause** | The old SW stays in control until every tab it controls closes (per spec); cache-first on the entry HTML keeps serving old markup referencing old hashed bundles |
 | **Fix in one line** | `skipWaiting` + `clients.claim()` + one `controllerchange` reload; network-first for `index.html`; user-initiated update banner |
 
+> **TL;DR:** A service worker update is a background download with its own lifecycle: the new worker installs but activates only when every tab controlled by the old worker closes — and a cache-first `index.html` keeps serving old markup referencing old bundles until then. Cure: `skipWaiting` + `clients.claim()` + a single `controllerchange` reload (ideally user-initiated), and network-first for the entry HTML. The client-version distribution in analytics is the only honest test of an update strategy.
+
 > A real-world case: Vite + React PWA with Workbox precaching. A new version ships, the banner "update available" never shows for some users, and they keep working in the old UI — creating data in a schema the new API no longer accepts. The `index.html` on the server is new; the users are running code from two deploys ago. And some of them stay there for days.
 
 ## 🐛 Symptom
