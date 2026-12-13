@@ -12,11 +12,11 @@
 
 > A real-world case: a chat product popular with Korean and Japanese users. Reports: "when I type with the Korean keyboard, pressing Enter sometimes sends the message mid-word." The handler is a textbook `onKeyDown === "Enter"` send. Desktop Chrome, macOS, Windows — all reproducible. English users never see it.
 
-## Symptom
+## 🐛 Symptom
 
 Users typing with an IME (Korean 두벌식, Japanese Romaji, Chinese Pinyin) press Enter to **confirm the composition** — and the message sends half-finished. Or the reverse: the send fires on Enter while the composition window is still showing candidates, so the user's final choice arrives as a separate message.
 
-## When it appears
+## ⚙️ When it appears
 
 ```tsx
 function onKeyDown(e: React.KeyboardEvent) {
@@ -28,7 +28,7 @@ function onKeyDown(e: React.KeyboardEvent) {
 
 Any input that submits on Enter, combined with any CJK input method. The bug is invisible to Latin-keyboard testers by construction.
 
-## The mechanics of the bug
+## 💡 The mechanics of the bug
 
 An IME inserts text through a **composition session**: `compositionstart` → interim `input` events with `isComposing = true` → `compositionend`. While composing, physical Enter means "commit the candidate", not "submit the form" — but the raw `keydown` event still reports `key === "Enter"`.
 
@@ -36,7 +36,7 @@ KeyboardEvent has `isComposing` for exactly this, and `keyCode === 229` is the l
 
 The subtlety: `compositionend` fires *before* the final `keydown` in some engines and *after* it in others, so "just check a flag set in compositionend" breaks differently per browser. `isComposing` on the event itself is the only portable signal.
 
-## How we found it
+## 🔬 How we found it
 
 Switch the OS input source to Korean 두벌식, type "한국어" and press Enter mid-composition: the message sends before the text is final. Instrument the handler:
 
@@ -46,7 +46,7 @@ onKeyDown={(e) => console.log(e.key, e.isComposing, e.keyCode)}
 // Enter false 13 ← real submission
 ```
 
-## The fix
+## 🩹 The fix
 
 ```tsx
 function onKeyDown(e: React.KeyboardEvent) {
@@ -60,7 +60,7 @@ For frameworks on the Safari edge (`isComposing` on `keydown` was inconsistent i
 
 ---
 
-## Takeaways (checklist)
+## ✅ Takeaways (checklist)
 
 1.  During IME composition, Enter belongs to the input method, not to the app — guard every Enter handler with `isComposing`.
 2.  `keyCode === 229` is the legacy but portable composition marker; check both.
