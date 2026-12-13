@@ -11,7 +11,7 @@
 
 > A real-world case: an internal marketplace back office (Vite + React, a Node API, Postgres behind it). Support opens an order from the "recent orders" list and gets **a different order** — someone else's customer, someone else's amount. The database is fine. The API response on the wire is fine. The bug lives entirely inside the browser, in the half-millisecond it takes `JSON.parse` to read the response.
 
-## Symptom
+## 🐛 Symptom
 
 Two adjacent rows in the table, same ID printed twice:
 
@@ -30,7 +30,7 @@ What makes it nasty:
 - **It survives the network tab.** Chrome's preview of the response is also parsed by the same engine, so it shows the rounded number too. The raw response text is the only honest view.
 - **Nothing throws.** No exception, no rejected promise, no 500. Just the wrong row.
 
-## Where it starts
+## 📍 Where it starts
 
 The front end does the most ordinary thing in the world:
 
@@ -48,7 +48,7 @@ And the ID in that response is:
 
 The type says `number`, TypeScript is happy, the value is a `number`. It's just not *that* number.
 
-## Why the engine does this
+## 💡 Why the engine does this
 
 First fact about JavaScript numbers: there is only one numeric type, and it is a **binary floating-point double** (IEEE 754 binary64). Every `number` — `1`, `0.1`, `1234567890123456789` — is stored as a sign, an 11-bit exponent and a **53-bit significand**. That gives you exactly 2^53 (9,007,199,254,740,992) distinct integer steps, and only the ones up to
 
@@ -88,7 +88,7 @@ JSON.stringify(JSON.parse(body));
 
 If that rounded ID is then used in `PATCH /orders/:id`, `DELETE /orders/:id`, a cache key, or a `Map`, you are addressing an ID that does not exist — or, when the gap swallowed a neighbour, an ID that belongs to a different order.
 
-## The sneakiest part: the console agrees with the bug
+## 🕵️ The sneakiest part: the console agrees with the bug
 
 Print the parsed ID and the exact double next to each other:
 
@@ -103,7 +103,7 @@ Both lines describe the *same* double, and neither shows the ID you sent. Chrome
 
 The JSON preview in DevTools is worse: it re-serializes the parsed object, so *both* sides of your comparison have already passed through the same rounding. The raw text (`view-source`, `curl`, "Copy response body") is the only artifact that still knows the truth.
 
-## How we found it
+## 🔬 How we found it
 
 Three console lines ended a two-week hunt:
 
@@ -135,7 +135,7 @@ console.log(raw.includes("1234567890123456789")); // true  — the wire is hones
 console.log(parsed[0].id === parsed[1].id);       // true  — the browser is not
 ```
 
-## The fix
+## 🩹 The fix
 
 The real fix is not a better parser. It's a rule: **an identifier is a string, not a number.** The digits are data, not arithmetic.
 
@@ -235,7 +235,7 @@ const byId = (a: string, b: string) => (BigInt(a) < BigInt(b) ? -1 : BigInt(a) >
 
 Better yet, sort by a real `created_at` and stop deriving order from IDs at all.
 
-## Neighbouring traps in the same codebase
+## 🪤 Neighbouring traps in the same codebase
 
 - **`localStorage` and `structuredClone` preserve the damage, not the truth.** If an ID ever became a `number`, storing it keeps the rounded value; no amount of later stringifying brings the digits back.
 - **`ObjectId` from MongoDB is fine; `BIGSERIAL` / `BIGINT` / Snowflake are not.** Check the column type, not the framework. Prisma hands you `bigint` for `BigInt` columns — `JSON.stringify` then throws on it, which is an annoying but honest failure; convert with `.toString()`, never `Number()`.
@@ -245,7 +245,7 @@ Better yet, sort by a real `created_at` and stop deriving order from IDs at all.
 
 ---
 
-## Takeaways (checklist)
+## ✅ Takeaways (checklist)
 
 1.  **JavaScript has one number type: a 53-bit-significand double.** Integers above `Number.MAX_SAFE_INTEGER` (2^53 − 1) are not all representable, and `JSON.parse` silently rounds them.
 2.  **The gap grows with the value.** At Snowflake scale (~1.5 × 10^18) it is 256, so 256 consecutive IDs collapse into a single `number`. Different orders become the same key.
