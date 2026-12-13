@@ -12,11 +12,11 @@
 
 > A real-world case: Vite + React marketing site, desktop. A product card has a subtle hover scale. Inside the card there is a "Details" button that opens a full-screen modal with `position: fixed; inset: 0`. On the first card it covers the viewport. On the second — it renders as a small box floating where the card is, scrolling away with the page. Same component, same CSS, different behaviour.
 
-## Symptom
+## 🐛 Symptom
 
 The modal does not cover the viewport. It positions itself relative to the card, as if `fixed` were `absolute`. Scroll the page and the "fixed" overlay moves with the content. In DevTools the computed position is still `fixed`, and no CSS rule overrides it.
 
-## When it appears
+## ⚙️ When it appears
 
 The card carries an innocent decoration:
 
@@ -39,7 +39,7 @@ The card carries an innocent decoration:
 
 Open the modal while the pointer is still over the card, and the card's hover transform is active.
 
-## The mechanics of the bug
+## 💡 The mechanics of the bug
 
 `position: fixed` positions an element against the viewport — but only when no ancestor establishes a **containing block** for it. Per the CSS transform spec, any ancestor with a `transform` other than `none` becomes the containing block for its `fixed` and `absolute` descendants. The fixed element is positioned relative to that ancestor's padding box, and scrolls with it.
 
@@ -47,7 +47,7 @@ The same happens with `filter`, `backdrop-filter`, `perspective`, `contain: pain
 
 The hover interaction makes it intermittent: the transform exists only while the pointer hovers the card, so the bug "comes and goes", which is exactly what makes it look like a race condition.
 
-## How we found it
+## 🔬 How we found it
 
 In DevTools, click the modal, walk up the ancestor chain and look for non-`none` transforms:
 
@@ -63,7 +63,7 @@ while (node) {
 
 The control experiment: in the Styles pane, untick `transform` on `.card` — the modal instantly covers the viewport.
 
-## The fix
+## 🩹 The fix
 
 Render the modal outside the transformed subtree — into `document.body`:
 
@@ -77,7 +77,7 @@ Now no ancestor transform can become its containing block. Alternatively, move t
 
 ---
 
-## Takeaways (checklist)
+## ✅ Takeaways (checklist)
 
 1.  `position: fixed` is viewport-relative only until some ancestor creates a containing block: `transform`, `filter`, `backdrop-filter`, `perspective`, `will-change`, `contain: paint`.
 2.  Hover/animation transforms make the bug intermittent — a modal "sometimes fixed, sometimes absolute" is this bug until proven otherwise.
