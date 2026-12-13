@@ -12,7 +12,12 @@
 
 > **TL;DR:** iOS WebKit computes percentage sizes on an inline SVG inside a flex container differently from other engines — the icon gets a wrong box and is clipped by the round button. Cure: give the SVG explicit sizes (`width`/`height` attributes or CSS px) and scale via a media-query rule or `em`, never via `%` on the SVG itself.
 
+<details>
+<summary>🧾 Case background (click to expand)</summary>
+
 > A follow-up in the series on mobile WebKit surprises. The case: a dark portfolio landing page (Vite + React), round social buttons in the contacts block. On desktop and Android — perfect; on iPhone the Telegram and WhatsApp icons looked "eaten": collapsed, cropped, with broken geometry. Device — iPhone 11.
+
+</details>
 
 ## 🐛 Symptom
 
