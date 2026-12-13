@@ -53,6 +53,29 @@ The trigger combination:
 3.  **A client that only reacts to `onclose`**;
 4.  **No heartbeat**, so the client never notices the peer is gone.
 
+The map of the silent death:
+
+```text
+idle feed: no app traffic for ~60s
+    │
+    ▼
+load balancer expires the idle flow
+    │
+    ▼
+connection goes HALF-OPEN
+    ├─ client side: valid socket, readyState = OPEN
+    └─ remote side: nothing
+    │
+    ▼
+no FIN, no RST → onclose never fires, send() doesn't throw
+    │
+    ▼
+chart frozen, UI alive, no error          ← the report
+    │
+    ▼
+heartbeat + watchdog close() → onclose    ← the cure
+```
+
 ## 💡 The mechanics of the bug
 
 ### What actually happens on the wire
