@@ -92,9 +92,8 @@ Math.round(1.005 * 100);  // 100   → 1.00, not 1.01
 
 ### Why the tests were green
 
-- Every fixture used **positive** amounts, so the `Math.round` asymmetry never fired.
-- Assertions used `toBeCloseTo(..., 2)`, which is exactly the tolerance that hides a one-cent error.
-- The refund tests compared the UI text with the posted payload — both produced by the same buggy helper. The test asserted that the bug was consistent with itself.
+> [!WARNING]
+> Three reasons the tests stayed green while the ledger drifted: every fixture used **positive** amounts, so the `Math.round` asymmetry never fired; assertions used `toBeCloseTo(..., 2)`, which is exactly the tolerance that hides a one-cent error; and the refund tests compared the UI text with the posted payload — both produced by the same buggy helper, so the test asserted that the bug was consistent with itself.
 
 ## 🔬 How we found it
 
@@ -120,7 +119,8 @@ It matched to the cent. The control experiment: switch the refund path to the sa
 
 ## 🩹 The fix
 
-The real fix is not a better `Math.round`. It's a rule: **money never exists as a float.**
+> [!IMPORTANT]
+> The real fix is not a better `Math.round`. It's a rule: **money never exists as a float.**
 
 ### 1. Integers in minor units, end to end
 
@@ -176,7 +176,8 @@ roundHalfAwayFromZero(0.5);  //  1
 roundHalfAwayFromZero(-0.5); // -1  ← symmetric, unlike Math.round
 ```
 
-But be honest with yourself: this helper still receives a float, so `1.005` is still `1.00499…`. For anything that must be exact, round a **decimal** — `decimal.js`, `big.js`, or integer arithmetic on the already-parsed minor units — not a `number`. A rounding helper is a patch over the float boundary, not a replacement for removing it.
+> [!CAUTION]
+> Be honest with yourself: this helper still receives a float, so `1.005` is still `1.00499…`. For anything that must be exact, round a **decimal** — `decimal.js`, `big.js`, or integer arithmetic on the already-parsed minor units — not a `number`. A rounding helper is a patch over the float boundary, not a replacement for removing it.
 
 ### 4. Round once, and record the remainder
 
