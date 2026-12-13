@@ -3,6 +3,13 @@
 
 # The date field that lied about its format: `<input type="date">` value is always ISO
 
+| 🪪 Bug passport | |
+| :--- | :--- |
+| **Symptom** | Validation/parsing written against the visible locale format fails for other locales; the value is always `YYYY-MM-DD`; a cleared field reports `""` |
+| **Environment** | Any `<input type="date">` used across locales, or fed straight into `new Date(...)` |
+| **Root cause** | The value format is locale-independent by spec and the display format isn't readable; `new Date("YYYY-MM-DD")` is midnight UTC — the timezone layer of the same lie |
+| **Fix in one line** | Treat `.value` as canonical ISO: validate that shape, model `""` as "not chosen", display with an explicit timezone |
+
 > A real-world case: a Vite + React booking form. The user sees "01.03.2026" in the native date picker (their locale), the code reads `input.value` expecting that format, and `new Date(value)` returns `Invalid Date` — or silently builds the wrong moment. The UI shows one format, the payload carries another.
 
 ## Symptom
