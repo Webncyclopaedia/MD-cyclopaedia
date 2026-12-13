@@ -3,7 +3,14 @@
 
 # The filter that never filtered: the string `"false"` is truthy
 
-> A real-world case: a React catalog reading URL params: `const featured = new URLSearchParams(location.search).get("featured")`. Toggling the filter appends `?featured=false`. The check `if (featured)` passes for `"false"`, `"0"` and the empty-ish `" "` — the filter switches on when the user switches it off. Half the team "knew" this and still it shipped, because the parameter arrived from a link built by another service.
+| 🪪 Bug passport | |
+| :--- | :--- |
+| **Symptom** | Boolean settings from strings are always-on or inverted: `"false"`, `"0"`, `" "` are all truthy; only removing the param turns the feature off |
+| **Environment** | Any boolean check over query params, `data-` attributes, localStorage, or string JSON fields |
+| **Root cause** | Only `false, 0, "", null, undefined, NaN` are falsy — `"false"` is a four-character non-empty string, as truthy as `"yes"` |
+| **Fix in one line** | An explicit conversion helper (trimmed lowercase `=== "true"`, or an accepted set); distinguish absent vs present-false with `params.has()` |
+
+> A real-world case: a React catalog reading URL params: `const featured = new URLSearchParams(location.search).get("featured")`. Toggling the filter appends `?featured=false` — and the filter switches on when the user switches it off.
 
 ## Symptom
 
