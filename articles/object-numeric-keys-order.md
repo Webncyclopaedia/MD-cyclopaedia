@@ -10,6 +10,8 @@
 | **Root cause** | The spec fixes key order: integer-like keys first (ascending), then strings by insertion, then symbols — identical in every engine |
 | **Fix in one line** | Use a `Map` (insertion order for all keys), non-numeric key prefixes, an explicit order array — or sort explicitly |
 
+> **TL;DR:** Object key order is specified, and it's not insertion order for everything: integer-like keys (`"1"`, `"10"`) always come first in ascending numeric order, then string keys by insertion. Every engine does this by design. Cure: if order matters, use a `Map` (preserves insertion order for all key types), a non-numeric key prefix (`step1`), an explicit order array — or sort `Object.keys()` numerically at the boundary.
+
 > A real-world case: a React wizard where step configuration is an object keyed by step number. The author listed keys in the intended order — and the UI showed them in a different one. Object key order, not the author's intent, decided.
 
 ## 🐛 Symptom
