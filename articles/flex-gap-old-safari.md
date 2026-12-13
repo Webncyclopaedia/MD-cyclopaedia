@@ -12,11 +12,11 @@
 
 > A real-world case: a Vite + React app whose customer base includes a fleet of corporate iPads stuck on an old Safari (14.x). The action toolbar — buttons laid out with `display: flex; gap: 12px` — renders with buttons touching edge-to-edge on those devices, and with visible gaps everywhere else. A "fix" with negative margins then double-spaces the toolbar on modern browsers.
 
-## Symptom
+## 🐛 Symptom
 
 On Safari ≤ 14, flex containers with `gap` render children flush together — no spacing at all. Grid `gap` on the same page works. No error, no fallback styles visible; the toolbar just looks cramped, and long button labels merge into one grey blob.
 
-## When it appears
+## ⚙️ When it appears
 
 ```css
 .toolbar {
@@ -32,17 +32,17 @@ On Safari ≤ 14, flex containers with `gap` render children flush together — 
 
 The support matrix is asymmetric and that's the trap: `gap` in **grid** shipped in Safari 10.1, `gap` in **flexbox** only in **Safari 14.1** (April 2021). Old iPads stuck on iOS 14.4- Safari 14.0 and corporate images of macOS with Safari 14 are exactly the population that hits it.
 
-## The mechanics of the bug
+## 💡 The mechanics of the bug
 
 `gap` was defined for grid first, and browser engines implemented it there years before extending it to flex layout. Until 14.1, WebKit parsed `gap` in a flex container (it's a valid property — it applies to multi-column too) but the flex layout algorithm didn't consume it, so it silently does nothing. There is no error, no fallback value, no way to detect it from computed styles — `getComputedStyle(el).gap` may even report `"12px"`.
 
 The margin "fix" people then apply (`margin-right: 12px` on every child) double-spaces on modern browsers unless combined with `gap: 0` and media queries — a matrix of overrides that rots.
 
-## How we found it
+## 🔬 How we found it
 
 Check the exact engine version on a stuck device, or in DevTools device emulation with an old Safari user agent — computed `gap` lies, the layout doesn't. The render test is one line: a flex row of two boxes with `gap: 12px`, measured with `getBoundingClientRect()` — a zero distance between boxes is the fingerprint.
 
-## The fix
+## 🩹 The fix
 
 Use margin fallback that *composes* with gap:
 
@@ -65,7 +65,7 @@ The durable answer: track the fleet's Safari version, and delete the fallback wh
 
 ---
 
-## Takeaways (checklist)
+## ✅ Takeaways (checklist)
 
 1.  `gap` support is per-layout-mode: grid yes since 2016, flexbox only Safari 14.1+ — never assume one implies the other.
 2.  `getComputedStyle().gap` can report a value the layout ignores; only box measurements tell the truth.
