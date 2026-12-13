@@ -32,11 +32,13 @@ React 18's `StrictMode` intentionally mounts → unmounts → remounts every com
 
 ## 💡 The mechanics of the bug
 
-StrictMode is not a bug factory; it is a **simulator of a real lifecycle**. Components remount in production too — under `<Suspense>`, route transitions, error-boundary retries, or React's own offscreen/activation features. An effect that survives double-invocation in StrictMode will survive those as well.
+> [!IMPORTANT]
+> StrictMode is not a bug factory; it is a **simulator of a real lifecycle**. Components remount in production too — under `<Suspense>`, route transitions, error-boundary retries, or React's own offscreen/activation features. An effect that survives double-invocation in StrictMode will survive those as well.
 
 The double subscription appears only when the effect *and* its cleanup disagree: cleanup closes a different socket than the one opened, listeners are added to a global object that cleanup doesn't touch, or the cleanup is missing entirely. StrictMode simply runs that broken pair twice, side by side, so the leak is visible immediately instead of in production.
 
-The dangerous "fix" is deleting StrictMode: it hides the symptom and keeps the defect — the same code will leak on every real remount.
+> [!WARNING]
+> The dangerous "fix" is deleting StrictMode: it hides the symptom and keeps the defect — the same code will leak on every real remount.
 
 ## 🔬 How we found it
 
