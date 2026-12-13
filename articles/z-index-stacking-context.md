@@ -3,6 +3,13 @@
 
 # `z-index: 9999` and still underneath: the stacking context nobody declared
 
+| 🪪 Bug passport | |
+| :--- | :--- |
+| **Symptom** | An overlay with a huge `z-index` paints behind a sibling (or gets clipped), raising the number changes nothing |
+| **Environment** | Any browser: an overlay nested inside an ancestor that creates a stacking context (`transform`, `filter`, `opacity < 1`, `will-change`, …) |
+| **Root cause** | `z-index` only orders elements inside one stacking context — a trapped subtree can't escape it, the ancestor paints in its own (average) place |
+| **Fix in one line** | Remove the accidental stacking context; render overlays into `document.body` (portal) or use the top layer (`<dialog>`, `popover`) |
+
 > A real-world case: Vite + React admin dashboard, desktop only. A "⋯" menu inside a project card opens a dropdown that must sit above the next card in the grid. The dropdown has `z-index: 9999`. It still renders **behind** the neighbouring card. Raising it to `99999` changes nothing. Deleting the dropdown and re-rendering it changes nothing. The CSS says 9999 — the browser says "no".
 
 ## Symptom
