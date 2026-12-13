@@ -53,6 +53,21 @@ Everything here comes from shipped front-end work - SPA landing pages, Vite + Re
 | 43  | 📏 [The layout that was always 15px too wide: `100vw` includes the scrollbar](./articles/vw-scrollbar-width.md)               | `100vw` counts the scrollbar, `100%` doesn't — the overflow is self-sustaining |
 | 44  | 🔤 [The headline that jumped when the font arrived: FOUT and layout shift](./articles/font-swap-layout-shift.md)              | The webfont swap re-measures painted text; metric-compatible fallbacks make it invisible |
 | 45  | 🍪 [The embed that logged everyone out: third-party cookies and SameSite](./articles/third-party-cookie-samesite-embed.md)    | SameSite defaults to Lax — cross-site iframe requests carry no session cookie |
+| 46  | 🔁 [The loop that didn't wait: `forEach` + `async`](./articles/loop-await-foreach.md)                                          | `forEach` discards the callback's promise — "done" fires before anything completes |
+| 47  | 🪟 [The window that never opened: popup blockers and async popups](./articles/window-open-popup-blocker.md)                   | `window.open` after an `await` voids the user activation — open first, fill later |
+| 48  | 🪞 [The state that changed by reference: nested objects and immutability](./articles/shallow-copy-mutation.md)                | Shallow spread copies references; mutating nested objects corrupts the previous state |
+| 49  | 📎 [The upload that ignored the second attempt: file input and its value](./articles/file-input-second-attempt.md)            | Re-selecting the identical file fires no `change` — clear the input after consuming |
+| 50  | 🔓 [The tab that owned the opener: `target="_blank"` without `rel="noopener"`](./articles/target-blank-opener.md)             | The new page gets a live `window.opener` and can navigate your tab (reverse tabnabbing) |
+| 51  | 🕰️ [The dashboard that showed yesterday's data: heuristic HTTP caching](./articles/http-heuristic-caching.md)                 | No `Cache-Control` ≠ no caching: browsers guess freshness from `Last-Modified` |
+| 52  | 🍞 [The toast that snapped back: missing `animation-fill-mode`](./articles/animation-fill-mode-snap.md)                       | Keyframes apply only while running — the end state must live in base styles too |
+| 53  | 🚫 [The field that disappeared from the form: `disabled` vs `readonly`](./articles/disabled-readonly-field.md)                | Disabled inputs are excluded from submission; readonly are sent but not editable |
+| 54  | 🔗 [The query that broke on the ampersand: missing `encodeURIComponent`](./articles/encodeuri-query-params.md)                | `&`, `#`, `+`, `%` in a value change the URL's structure — build queries with `URLSearchParams` |
+| 55  | 🖼️ [The parallax that froze on iPhone: `background-attachment: fixed`](./articles/bg-attachment-fixed-ios.md)                 | Mobile Safari renders fixed backgrounds as a zoomed static tile |
+| 56  | 🕳️ [The gap that disappeared: margin collapse](./articles/margin-collapse-gap.md)                                            | Vertical margins of siblings/parent-child merge — flex `gap` sidesteps the whole class |
+| 57  | 🎈 [The preview that ate memory: blob URLs never revoked](./articles/blob-url-memory-leak.md)                                 | Every `createObjectURL` holds its bytes until `revokeObjectURL` or document death |
+| 58  | 🎯 [The tab order that jumped: positive `tabindex`](./articles/positive-tabindex-order.md)                                    | Positive tabindex moves the subtree to the front of the tab sequence — always a bug |
+| 59  | ⚡ [The animation that played instantly: transitioning `display`](./articles/transition-display-instant.md)                    | `display: none` has no "before" state — use visibility, two-frame classes or `@starting-style` |
+| 60  | 🛞 [The custom scroll that broke the page: passive wheel listeners](./articles/passive-wheel-listener.md)                     | Wheel listeners on window/document are passive by default; non-passive costs scroll jank |
 
 
 
