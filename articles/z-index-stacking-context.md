@@ -12,7 +12,7 @@
 
 > A real-world case: Vite + React admin dashboard, desktop only. A "⋯" menu inside a project card opens a dropdown that must sit above the next card in the grid. The dropdown has `z-index: 9999`. It still renders **behind** the neighbouring card. Raising it to `99999` changes nothing. Deleting the dropdown and re-rendering it changes nothing. The CSS says 9999 — the browser says "no".
 
-## Symptom
+## 🐛 Symptom
 
 The overlay is painted under a sibling that has no `z-index` at all, or under a sticky header, or under a card that comes later in the DOM. Sometimes it's not hidden but **clipped** — the dropdown gets cut off at the card's bottom edge, as if the card had `overflow: hidden` (it doesn't).
 
@@ -23,7 +23,7 @@ What makes it maddening:
 - It's **layout-dependent**: the menu works in one card and breaks in the one directly below it.
 - It reproduces in every desktop browser, which kills the "it's a Chrome bug" theory immediately.
 
-## When it appears
+## ⚙️ When it appears
 
 The markup is boring:
 
@@ -59,7 +59,7 @@ The trigger combination:
 2.  The overlay's `z-index` only orders it **inside that ancestor's context**;
 3.  That ancestor competes with its own siblings using the ancestor's own position in the stack — which is "somewhere in the middle", not 9999.
 
-## The mechanics of the bug
+## 💡 The mechanics of the bug
 
 `z-index` is not a global "bring to front" button. It's a **local** ordering key: it sorts elements **within one stacking context**, and nothing else. A stacking context is an independent paint unit — everything inside it is composited as a single layer, and no descendant can escape it, no matter what number it carries.
 
@@ -94,7 +94,7 @@ The menu is the most powerful element **inside** `.card__actions`. But `.card__a
 
 The same mechanism explains the "clipped dropdown": a stacking context with `contain: paint` or `filter` also clips its contents, so the menu is cut at the ancestor's bounds even without `overflow: hidden`.
 
-## The diagnostic that finds the culprit in 30 seconds
+## 🔬 The diagnostic that finds the culprit in 30 seconds
 
 Instead of guessing, ask the browser which ancestor is guilty:
 
@@ -134,7 +134,7 @@ console.table(stackingTrail(document.querySelector(".menu")));
 
 The output names the element and the property. In our case it was one line: `.card__actions` — `transform`. The control experiment is one click: uncheck `transform` in DevTools and the menu jumps above the neighbour instantly. Cause confirmed, not guessed.
 
-## The fix
+## 🩹 The fix
 
 ### 1. Stop creating contexts you don't need
 
@@ -222,7 +222,7 @@ It works, and it's exactly the kind of fix that breaks the moment a second overl
 
 ---
 
-## Takeaways (checklist)
+## ✅ Takeaways (checklist)
 
 1.  **`z-index` is local.** It orders elements inside one stacking context and never escapes it. A huge number inside a trapped subtree is worth nothing.
 2.  **A dozen ordinary properties create stacking contexts:** `transform`, `filter`, `backdrop-filter`, `opacity < 1`, `will-change`, `isolation`, `contain`, `container-type`, `clip-path`, `mask`, `mix-blend-mode`, plus `fixed`/`sticky` positioning.
