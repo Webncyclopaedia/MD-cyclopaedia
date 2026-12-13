@@ -34,6 +34,26 @@ On Safari ≤ 14, flex containers with `gap` render children flush together — 
 
 The support matrix is asymmetric and that's the trap: `gap` in **grid** shipped in Safari 10.1, `gap` in **flexbox** only in **Safari 14.1** (April 2021). Old iPads stuck on iOS 14.4- Safari 14.0 and corporate images of macOS with Safari 14 are exactly the population that hits it.
 
+The map of the silent ignore:
+
+```text
+.toolbar { display: flex; gap: 12px }
+    │
+    ▼
+WebKit parses gap — a valid property
+    │
+    ▼
+flex layout algorithm (Safari < 14.1) does not consume it
+    │
+    ▼
+no error, no fallback value; getComputedStyle may report "12px"
+    │
+    ├── .grid on the same page: gap WORKS    ← the confusing part
+    │
+    ▼
+children render flush, margin: 0             ← the grey blob toolbar
+```
+
 ## 💡 The mechanics of the bug
 
 `gap` was defined for grid first, and browser engines implemented it there years before extending it to flex layout. Until 14.1, WebKit parsed `gap` in a flex container (it's a valid property — it applies to multi-column too) but the flex layout algorithm didn't consume it, so it silently does nothing. There is no error, no fallback value, no way to detect it from computed styles — `getComputedStyle(el).gap` may even report `"12px"`.
