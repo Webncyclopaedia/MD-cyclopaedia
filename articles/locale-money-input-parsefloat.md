@@ -12,7 +12,7 @@
 
 > A real-world case: a billing back office (Vite + React), desktop. Finance teams create custom invoices: pick a client, type the amount, confirm. The amount field is pre-filled with the client's previous invoice, formatted for their locale — `1.234,56` in Germany, `1,234.56` in the US. Some invoices came out exactly 1000× too small. No error, no warning, no failed request. The first symptom was a revenue report three weeks later.
 
-## Symptom
+## 🐛 Symptom
 
 An invoice for **€1.234,56** was created as **€1,23**. The confirmation screen showed `1,23 €` — and the finance manager who created it signed it off, because on that screen the number looked plausible next to a small line item.
 
@@ -23,7 +23,7 @@ What made it nasty:
 - **The error was always downward.** `parseFloat` stops at the first character it doesn't understand, so the amount never got *bigger* — it got truncated. Undercharging doesn't page anyone; it shows up as "revenue is a bit low this quarter".
 - **It was invisible in the UI.** The field displayed `1.234,56` the whole time. The number was correct on screen and wrong in the payload — two different values, one input.
 
-## When it appears
+## ⚙️ When it appears
 
 The field was "pre-filled with the last invoice", which is where the formatting entered the pipeline:
 
@@ -47,7 +47,7 @@ The trigger combination:
 3.  **The locale is not `en-US`** — decimal comma, dot or space as the group separator;
 4.  Nothing between those steps validates that the parsed value still resembles what the user saw.
 
-## The mechanics of the bug
+## 💡 The mechanics of the bug
 
 Three layers, each one individually defensible, stacked into a silent 1000× error.
 
@@ -103,7 +103,7 @@ The value sanitisation algorithm runs: `1.234,56` is not a valid floating-point 
 
 `type="number"` also accepts `1e3` (→ 1000), silently converts `,` to `.` in some browsers and rejects it in others, and gives a validation message that says "Please enter a number" while the user is staring at a perfectly good number.
 
-## Why the tests were green
+## 🧪 Why the tests were green
 
 - Fixtures were `"1234.56"` — the one string that survives `parseFloat` unchanged.
 - The CI environment ran with `LANG=en_US`, so `Intl.NumberFormat` never produced a comma.
@@ -133,7 +133,7 @@ for (const [locale, value, expected] of CASES) {
 
 Three of those four lines fail against `parseFloat`. That's the whole bug, caught before it ships.
 
-## How we found it
+## 🔬 How we found it
 
 Reproduce first, then explain:
 
@@ -146,7 +146,7 @@ Then confirm on the live page: switch the app locale to `de-DE`, type `1.234,56`
 
 The control experiment that made it undeniable: the same flow with `1,234.56` in `en-US` produced `123456`. Same code, same user, different separator — three orders of magnitude.
 
-## The fix
+## 🩹 The fix
 
 **Formatted text never goes back into the machine.** Keep three separate things, and never let them merge:
 
@@ -212,7 +212,7 @@ Two more rules that fintech products learn the hard way:
 
 On the server side, add a cheap invariant: an invoice amount more than, say, 10× off from the client's contract or the previous invoice should be rejected or flagged, not silently accepted. Validation that only checks `amount > 0` validates the type, not the intent.
 
-## Neighbouring traps in the same family
+## 🕵️ Neighbouring traps in the same family
 
 - **`toFixed`, `toLocaleString` and `Intl.NumberFormat` are display functions.** Feeding their output into arithmetic is the same bug with a different accent.
 - **`Number("") === 0`, `Number(" ") === 0`, `Number("0x10") === 16`, `Number("1e3") === 1000`.** Every implicit conversion is a validation bypass.
@@ -222,7 +222,7 @@ On the server side, add a cheap invariant: an invoice amount more than, say, 10�
 
 ---
 
-## Takeaways (checklist)
+## ✅ Takeaways (checklist)
 
 1.  **`Intl.NumberFormat` output is not parseable.** Group separators, decimal commas, narrow no-break spaces and non-ASCII digits are all intentional; `formatToParts` exists because the string can't be taken apart reliably.
 2.  **`parseFloat` stops at the first unknown character and returns a plausible wrong number.** `parseFloat("1.234,56") === 1.234` — not an error, just 1000× too small.
