@@ -3,6 +3,13 @@
 
 # iOS Safari zooms the page when you tap an input — and the layout never recovers
 
+| 🪪 Bug passport | |
+| :--- | :--- |
+| **Symptom** | On focus, the page jumps to ~1.4× zoom; fixed UI slides out of view; after blur the page stays horizontally shifted |
+| **Environment** | Every iOS browser (WebKit): any form control with a computed font size below 16px |
+| **Root cause** | WebKit treats a sub-16px control as unreadable and zooms `visualViewport` (not the layout) until the text is legible |
+| **Fix in one line** | Set the computed font size to 16px on every form control; never patch with `user-scalable=no` |
+
 > A real-world case: Vite + React SPA, a dark landing page. In the footer there's a subscribe form — one email field and a button, 14px type, straight from the design system. On desktop and on Android everything is fine. On iPhone 11, tapping the field makes the whole page jump to ~1.4×, the footer slides out of view, and after the keyboard closes the page snaps back with a jolt. Nothing in the form is broken. The browser is doing exactly what Apple told it to.
 
 ## Symptom
