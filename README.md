@@ -38,6 +38,21 @@ Everything here comes from shipped front-end work - SPA landing pages, Vite + Re
 | 28  | ⏰ [The reminder that fired an hour late: DST and "tomorrow"](./articles/dst-off-by-one-hour.md)                            | "Tomorrow at 9" as clock math (`+24h`) shifts an hour across a DST boundary |
 | 29  | 📄 [The PDF that opened instead of downloading: the `download` attribute and cross-origin blobs](./articles/download-attribute-crossorigin.md) | Cross-origin `download` is a hint only — `Content-Disposition: attachment` decides |
 | 30  | 🔙 [The tab that came back from the dead: bfcache and stale pages](./articles/bfcache-stale-page.md)                         | Back/Forward restores the page from memory with zero network requests, stale state included |
+| 31  | 🧲 [The header that never stuck: `position: sticky` inside an `overflow: hidden` ancestor](./articles/sticky-inside-overflow-hidden.md) | An overflow ancestor hijacks the sticky context; `overflow: clip` is the cure |
+| 32  | ⌨️ [The focused input that hid under the keyboard: iOS and the scroll that never happened](./articles/ios-focus-under-keyboard.md) | iOS keyboard is an overlay; inner-scroll containers defeat Safari's focus reveal |
+| 33  | 🔢 [The steps that reordered themselves: integer-like keys sort first in JS objects](./articles/object-numeric-keys-order.md) | Object key order is specified: numeric-like keys hoist ascending before insertion-ordered strings |
+| 34  | 💳 [The order that was charged twice: a submit button inside a form](./articles/double-submit-form-button.md)                | `<button>` in a form is `type="submit"` — click handler and native submission both fire |
+| 35  | 📅 [The date field that lied about its format: `<input type="date">` value is always ISO](./articles/date-input-value-format.md) | Display format is locale-based, `.value` is always `YYYY-MM-DD` — and empty is `""` |
+| 36  | 🩻 [The accordion that lagged: layout thrashing from read-write loops](./articles/layout-thrashing-accordion.md)             | Interleaved layout reads and writes force synchronous reflow per loop iteration |
+| 37  | 👻 [The field that vanished from the payload: `JSON.stringify` and `undefined`](./articles/json-undefined-field-drop.md)      | `undefined` values are omitted on the wire — "clear the field" becomes "no change" |
+| 38  | 🙃 [The filter that never filtered: the string `"false"` is truthy](./articles/string-false-truthy.md)                        | Query params, attributes and storage reads are strings; `"false"` is truthy |
+| 39  | 🧭 [The list that opened mid-page: SPA navigation and scroll restoration](./articles/pushstate-scroll-restoration.md)        | Browser restoration, router scrollTo and async content fight over one scroll position |
+| 40  | ♾️ [The infinite scroll that stopped two screens early: IntersectionObserver and the root](./articles/intersection-observer-root.md) | The default root is the viewport; inner-scroll containers need `root` and `rootMargin` |
+| 41  | 📋 [The copy button that worked only over HTTPS: Clipboard API permissions](./articles/clipboard-https-gesture.md)            | Clipboard API needs a secure context and a live user gesture; `execCommand` is the fallback |
+| 42  | 🎨 [The row that kept someone else's state: React keys from array index](./articles/react-key-index-state.md)                 | Index keys are slot identity — uncontrolled state migrates when items move |
+| 43  | 📏 [The layout that was always 15px too wide: `100vw` includes the scrollbar](./articles/vw-scrollbar-width.md)               | `100vw` counts the scrollbar, `100%` doesn't — the overflow is self-sustaining |
+| 44  | 🔤 [The headline that jumped when the font arrived: FOUT and layout shift](./articles/font-swap-layout-shift.md)              | The webfont swap re-measures painted text; metric-compatible fallbacks make it invisible |
+| 45  | 🍪 [The embed that logged everyone out: third-party cookies and SameSite](./articles/third-party-cookie-samesite-embed.md)    | SameSite defaults to Lax — cross-site iframe requests carry no session cookie |
 
 
 
