@@ -38,9 +38,13 @@ Or the server-side twin: `new Date(now + 24 * 60 * 60 * 1000)` and then renderin
 
 The deeper trap: the server (UTC, no DST) and the client (local, DST) disagree on what "midnight" and "9am" mean, and any pipeline that mixes them inherits the shift. Twice a year, a band of timezones lights up.
 
+> [!IMPORTANT]
+> The bug is biannual, timezone-banded, and unreproducible on any other day — a test suite that doesn't deliberately schedule across the boundary will never see it.
+
 ## 🔬 How we found it
 
-Set the machine clock to the night of the transition (or fake `Date` in tests), schedule "tomorrow 09:00" and print:
+> [!TIP]
+> Set the machine clock to the night of the transition (or fake `Date` in tests), schedule "tomorrow 09:00" and print the result.
 
 ```js
 const t = new Date(); t.setDate(t.getDate() + 1); t.setHours(9, 0, 0, 0);
