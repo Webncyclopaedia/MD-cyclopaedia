@@ -10,6 +10,8 @@
 | **Root cause** | `stringify` omits `undefined` object values (but nulls array items) — missing key vs `null` vs `undefined` are three different wire states |
 | **Fix in one line** | Normalize at the transport boundary (filter `undefined` or map to `null` per the contract) + a test for the empty case |
 
+> **TL;DR:** `JSON.stringify` silently drops keys whose value is `undefined` (while array elements become `null` — the asymmetry is in the spec). The log shows the key, the wire doesn't carry it, and a server reading PATCH semantics treats the missing key as "no change" — so a "cleared" field reverts after reload. Cure: normalize at the transport boundary — filter `undefined` or map it to `null` per the API contract — in one place, with a test asserting the wire shape for the empty case.
+
 > A real-world case: a Vite + React settings form. An optional field ("middle name") was `undefined` when the user didn't fill it. The PATCH body sent it as `{"middleName": undefined}` in the console log — but the wire payload **lacked the key entirely**. The server's "clear this field" contract used explicit `null`… and the field silently kept its old value after an "update". The UI showed the new empty value; the DB disagreed.
 
 ## 🐛 Symptom
