@@ -12,11 +12,11 @@
 
 > A real-world case: a Vite + React importer. A function loops over uploaded rows and calls `await saveRow(row)` for each — inside `rows.forEach(async (row) => { await saveRow(row) })`. The "Import complete" toast fires before the first request finishes, half the rows save after the user navigates away, and the success counter shows a number that matches nothing.
 
-## Symptom
+## 🐛 Symptom
 
 Code that reads like "for each row, await saving it" does not wait: the code after the loop runs immediately, and the awaited operations complete later, out of order, or after the component is gone. No error. Every `await` inside the callback is honored — the loop itself just doesn't care.
 
-## When it appears
+## ⚙️ When it appears
 
 ```ts
 rows.forEach(async (row) => {
@@ -27,7 +27,7 @@ toast.success("Import complete"); // ← fires immediately
 
 `forEach`, `map`, `filter`, `reduce` accept a callback and **discard its return value**. An `async` callback returns a promise; `forEach` ignores it, so the loop is done the moment the callbacks are *started*.
 
-## The mechanics of the bug
+## 💡 The mechanics of the bug
 
 `await` suspends the *current* async function until its promise settles — it doesn't suspend the caller of the function containing it. Inside a `forEach` callback, `await` suspends that callback only; `forEach` has already moved on. The practical consequences:
 
@@ -35,7 +35,7 @@ toast.success("Import complete"); // ← fires immediately
 2.  **Concurrency by accident** — all saves start at once (a burst of requests), which can trip rate limits or violate row-order dependencies.
 3.  **Untracked rejections** — a promise `forEach` discards is a promise whose rejection nobody handles.
 
-## How we found it
+## 🔬 How we found it
 
 ```ts
 const t0 = Date.now();
@@ -45,7 +45,7 @@ console.log(Date.now() - t0);        // ~0ms — the loop "finished" instantly
 
 The zero-milliseconds measurement is the whole diagnosis: an async loop that truly awaited would take at least the sum (or the max) of the awaited times.
 
-## The fix
+## 🩹 The fix
 
 Wait for each row (sequential — when order or rate limits matter):
 
@@ -66,7 +66,7 @@ toast.success("Import complete");
 
 ---
 
-## Takeaways (checklist)
+## ✅ Takeaways (checklist)
 
 1.  `forEach`/`map` discard the callback's return value — an `async` callback inside them is started, not awaited.
 2.  `await` suspends the containing async function, not the loop that called it.
