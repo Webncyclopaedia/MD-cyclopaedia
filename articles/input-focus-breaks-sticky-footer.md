@@ -2,6 +2,13 @@
 
 # Chrome on Android: input focus breaks sticky footer positioning
 
+| 🪪 Bug passport | |
+| :--- | :--- |
+| **Symptom** | Tapping an input makes the sticky/fixed bottom button ride up on top of the virtual keyboard, blocking the form |
+| **Environment** | Chrome on Android (Blink): a `sticky`/`fixed; bottom-0` footer + any focused form input |
+| **Root cause** | Android Chrome shrinks the real window height when the keyboard opens and fires `resize` — so `bottom: 0` becomes the keyboard's top edge (iOS overlays instead) |
+| **Fix in one line** | `interactive-widget=resizes-content` in the viewport meta; JS focus/blur class toggle for legacy WebViews |
+
 > A real-world case: Next.js + Tailwind CSS PWA, a light checkout page with a sticky CTA button at the bottom. Google Pixel 7. The layout uses a classic flexbox container where the action button is pinned to the bottom using sticky bottom-0. The symptom appears only in Chrome on Android; mobile Firefox and iOS devices handle the interaction perfectly.
 
 ## Symptom
