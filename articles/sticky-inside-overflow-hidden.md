@@ -33,6 +33,24 @@ The element with `position: sticky` scrolls away with the content instead of sti
 
 Sticky works relative to its **nearest scrolling ancestor**. `overflow: hidden` (like `auto` and `scroll`) creates a scroll container — so the sticky element now sticks relative to that container's scrollport. If the container itself never scrolls (its content fits, or it's exactly the height of the card), the element has nothing to stick within and behaves like a static block.
 
+The map of the hijacked context:
+
+```text
+.card { overflow: hidden }   +   .card__header { position: sticky; top: 0 }
+    │
+    ▼
+nearest scrolling ancestor of the header = .card
+    │
+    ▼
+.card never scrolls (content fits its height)
+    │
+    ▼
+sticky has nothing to stick within
+    │
+    ▼
+header behaves as a static block   ← scrolls away with the page
+```
+
 ## 💡 The mechanics of the bug
 
 > [!IMPORTANT]
