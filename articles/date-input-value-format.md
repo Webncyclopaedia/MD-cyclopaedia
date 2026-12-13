@@ -31,7 +31,8 @@ Plus the empty-string case: a date field the user cleared reports `""`, not `nul
 
 ## 💡 The mechanics of the bug
 
-The HTML spec defines the `date` input's *value* in the "local date string" format: `YYYY-MM-DD`, always, in every locale. The *display* format is chosen by the browser from the OS locale and is not readable from the DOM (there's no API for "what the user is looking at"). So any pipeline that mixes visible format and value format — copy/paste between fields, regex validation, string manipulation — has two different formats in play.
+> [!IMPORTANT]
+> The HTML spec defines the `date` input's *value* in the "local date string" format: `YYYY-MM-DD`, always, in every locale. The *display* format is chosen by the browser from the OS locale and is not readable from the DOM (there's no API for "what the user is looking at"). So any pipeline that mixes visible format and value format — copy/paste between fields, regex validation, string manipulation — has two different formats in play.
 
 And the value flows straight into `new Date(...)`: `"2026-03-01"` parses as **midnight UTC** (see the ISO-date article in this series), which is the second, timezone-shaped layer of the same lie.
 
@@ -43,6 +44,9 @@ input.value;          // "2026-03-01"
 input.checkValidity(); // true — even when your regex validation fails elsewhere
 new Date(input.value).getHours(); // locale-dependent: 2 in Berlin, 19 in New York (previous day)
 ```
+
+> [!TIP]
+> Switch the OS locale in settings and re-run the page: `.value` stays `"2026-03-01"`, the display changes — the whole bug in one experiment.
 
 ## 🩹 The fix
 
