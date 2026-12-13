@@ -3,7 +3,14 @@
 
 # The layout that was always 15px too wide: `100vw` includes the scrollbar
 
-> A real-world case: a Vite + React landing. A hero section set to `width: 100vw` — "full viewport width, simple". On any page that scrolls vertically, a horizontal scrollbar appears: the layout is exactly the width of the vertical scrollbar too wide. Every attempt to fix it with `overflow-x: hidden` on the body just hides the symptom and clips content on short screens.
+| 🪪 Bug passport | |
+| :--- | :--- |
+| **Symptom** | A horizontal scrollbar on every vertically scrollable page; the offending elements are exactly one scrollbar-width too wide |
+| **Environment** | `width: 100vw` on flow content (heroes, full-bleed sections) on pages that scroll vertically |
+| **Root cause** | `100vw` is defined against the viewport *including* the scrollbar, while `%` excludes it — so `100vw` overflows by the scrollbar width, and the resulting horizontal scrollbar is self-sustaining |
+| **Fix in one line** | `width: 100%` for flow content; fixed overlays via `inset: 0`; `scrollbar-gutter: stable` for pages that oscillate |
+
+> A real-world case: a Vite + React landing. A hero section set to `width: 100vw` — "full viewport width, simple". On any page that scrolls vertically, a horizontal scrollbar appears: the layout is exactly the width of the vertical scrollbar too wide.
 
 ## Symptom
 
