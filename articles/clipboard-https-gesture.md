@@ -32,7 +32,8 @@ async function copyConfig() {
 
 ## 💡 The mechanics of the bug
 
-Clipboard write is a powerful capability, so browsers gate it twice: the API exists only in secure contexts, and the call must happen during user activation (roughly, within the same task as a real interaction). An `await` before `writeText` can drop the activation window in some engines — which is why "works on click, fails after an async prep step" is a reported shape.
+> [!IMPORTANT]
+> Clipboard write is a powerful capability, so browsers gate it twice: the API exists only in secure contexts, and the call must happen during user activation (roughly, within the same task as a real interaction). An `await` before `writeText` can drop the activation window in some engines — which is why "works on click, fails after an async prep step" is a reported shape.
 
 `document.execCommand("copy")` is the legacy fallback: deprecated, but it works over http and accepts a `copy` event handler placing data on the clipboard. Between the three behaviors, a "simple copy button" has four different code paths in the wild.
 
@@ -70,6 +71,9 @@ async function copyText(text: string) {
 ```
 
 Rule: call `writeText` **synchronously within the click handler** — do the async prep first and hold the text ready. Show real feedback on failure ("Copy failed — select manually") instead of a silent button.
+
+> [!TIP]
+> `window.isSecureContext` is the one-line check for the whole gating family — it is `false` over plain http and `true` on `localhost`.
 
 ---
 
