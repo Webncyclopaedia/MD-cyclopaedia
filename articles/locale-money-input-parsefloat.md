@@ -3,6 +3,13 @@
 
 # €1.234,56 became €1,23: `parseFloat` and the locale that ate three digits
 
+| 🪪 Bug passport | |
+| :--- | :--- |
+| **Symptom** | Some invoices come out exactly 1000× too small; the UI shows the correct amount the whole time; nothing fails |
+| **Environment** | A locale with a decimal comma (`de-DE`, `fr-FR`…): a formatted string stored as the input value and parsed back with `parseFloat` |
+| **Root cause** | `parseFloat("1.234,56")` reads `1.234` and stops — it understands exactly one number format (ASCII digits + dot), not the user's locale |
+| **Fix in one line** | Keep canonical minor units / draft / display separate; parse with locale-aware `formatToParts` and return `null`, not `0`, on failure |
+
 > A real-world case: a billing back office (Vite + React), desktop. Finance teams create custom invoices: pick a client, type the amount, confirm. The amount field is pre-filled with the client's previous invoice, formatted for their locale — `1.234,56` in Germany, `1,234.56` in the US. Some invoices came out exactly 1000× too small. No error, no warning, no failed request. The first symptom was a revenue report three weeks later.
 
 ## Symptom
