@@ -3,6 +3,13 @@
 
 # The window that never opened: popup blockers and async popups
 
+| 🪪 Bug passport | |
+| :--- | :--- |
+| **Symptom** | `window.open` after an `await` silently returns `null` or rejects `NotAllowedError` — no popup, no user-visible warning; "works when the backend is fast" |
+| **Environment** | Any popup opened outside the user-activation window (after an await, timer, or any async gap) |
+| **Root cause** | Popup blockers allow `window.open` only in the direct call stack of a user gesture — transient activation dies across async boundaries |
+| **Fix in one line** | Open synchronously in the click handler (`window.open("about:blank")`), navigate the popup after the async work; close it on failure |
+
 > A real-world case: a Vite + React OAuth flow. The "Sign in with Provider" button fetches the auth URL from the backend, then calls `window.open(authUrl)` with the response. On desktop it works — sometimes. On other machines and in Safari it never opens: no window, no error the user can see, and the promise rejects with `NotAllowedError`. The code "worked in staging", where the backend answered in 20ms.
 
 ## Symptom
