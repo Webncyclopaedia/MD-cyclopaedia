@@ -34,13 +34,17 @@ The fallback (Georgia) and the webfont have different metrics — the browser re
 
 ## 💡 The mechanics of the bug
 
-Text renders immediately with the fallback while the webfont downloads (font-display's default behavior in most browsers is effectively "swap"). When the font arrives, every text box is re-measured: different ascent/descent/advance widths change line wrapping and element heights. The layout shift is proportional to how much text is already painted and how different the metrics are.
+Text renders immediately with the fallback while the webfont downloads (font-display's default behavior in most browsers is effectively "swap"). When the font arrives, every text box is re-measured: different ascent/descent/advance widths change line wrapping and element heights. > [!IMPORTANT]
+> The layout shift is proportional to how much text is already painted and how different the metrics are.
 
 The variables you control: **when** the swap happens (`font-display: swap | block | optional`), **how close** the fallback's metrics are to the webfont's (`size-adjust`, `ascent-override`, `ascent`/`descent` matched locally), and **whether** the font is preloaded so the swap happens before first paint.
 
 ## 🔬 How we found it
 
 DevTools → Performance with "Web Vitals" enabled: a layout shift record at the font-arrival timestamp; click it to see the shifted elements (the headline). Lighthouse's CLS breakdown names the font swap. Network throttling to "Slow 4G" makes the shift visible to the naked eye.
+
+> [!TIP]
+> Repeat visits hide the bug (the font is cached) — test with a cold cache and throttled network, or the shift will look like a myth.
 
 ## 🩹 The fix
 
