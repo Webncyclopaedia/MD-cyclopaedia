@@ -51,6 +51,30 @@ The trigger combination:
 3.  **The sign is negative** for refunds;
 4.  **`Math.round` is used as the rounding function.**
 
+The map of the one-directional leak:
+
+```text
+partial refund: 50% of €0.01  →  exact -0.005
+    │
+    ▼
+toMinor(-0.005) = Math.round(-0.5)
+    │
+    ▼
+Math.round breaks ties toward +∞
+    │
+    ├─ capture  +0.005 → +1 cent    (we take 1 cent)
+    ├─ refund   -0.005 → -0 cents   (we return nothing!)
+    │
+    ▼
+charge and refund do NOT cancel
+    │
+    ▼
+one cent stays in the ledger per half-cent refund
+    │
+    ▼
+reconciliation delta grows, always positive   ← the drift
+```
+
 ## 💡 The mechanics of the bug
 
 Two independent traps stack on top of each other. Either one alone is survivable; together they produce a silent, one-directional leak.
