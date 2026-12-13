@@ -73,7 +73,8 @@ The string is the same. The `Date` is the same. But midnight UTC falls on **Feb 
 
 ## 🔄 The other direction of the same bug
 
-One important correction to how I first explained this: the bug is **not only about parsing, and not only about users west of UTC**. The same midnight problem works in reverse — on the way **out** — for users east of UTC.
+> [!IMPORTANT]
+> One important correction to how I first explained this: the bug is **not only about parsing, and not only about users west of UTC**. The same midnight problem works in reverse — on the way **out** — for users east of UTC.
 
 Imagine Tokyo again. A date picker builds the date from parts, in local time:
 
@@ -107,7 +108,8 @@ d.toISOString();        // "2026-03-01T00:00:00.000Z" ← the original string, b
 d.toLocaleDateString(); // "2/28/2026"                ← the user's local day
 ```
 
-`toISOString()` prints UTC — it hands back the exact string you started with. Every "local" getter (`getDate`, `getMonth`, `toLocaleDateString`) reads your own clock. So the first log says "all good" and the second one shows the bug — and you spend an hour doubting the second one.
+> [!WARNING]
+> `toISOString()` prints UTC — it hands back the exact string you started with. Every "local" getter (`getDate`, `getMonth`, `toLocaleDateString`) reads your own clock. So the first log says "all good" and the second one shows the bug — and you spend an hour doubting the second one.
 
 ## 🔬 A quick test that proves it
 
@@ -169,7 +171,8 @@ function parseCalendarDate(s) {
 }
 ```
 
-Why **noon**? Because noon sits safely in the middle of the day. Even if this `Date` later shifts by a few hours through a serialization or a display call, 12:00 never crosses midnight, so the day we render stays the day we meant.
+> [!TIP]
+> Why **noon**? Because noon sits safely in the middle of the day. Even if this `Date` later shifts by a few hours through a serialization or a display call, 12:00 never crosses midnight, so the day we render stays the day we meant.
 
 ### 3. When saving: keep the string, or print UTC on purpose
 
