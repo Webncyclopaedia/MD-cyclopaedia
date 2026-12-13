@@ -3,6 +3,13 @@
 
 # The form that submitted half a word: IME composition and the Enter key
 
+| 🪪 Bug passport | |
+| :--- | :--- |
+| **Symptom** | CJK users' messages send mid-word: pressing Enter to confirm an IME candidate submits the form instead |
+| **Environment** | Any Enter-to-submit input used with an IME (Korean 두벌식, Japanese Romaji, Chinese Pinyin) — invisible to Latin-keyboard testers |
+| **Root cause** | During composition, physical Enter means "commit the candidate", but `keydown` still reports `key === "Enter"`; the app's handler and the IME race |
+| **Fix in one line** | Guard every Enter (and Esc) handler with `e.isComposing` or `keyCode === 229`; QA with a real CJK IME |
+
 > A real-world case: a chat product popular with Korean and Japanese users. Reports: "when I type with the Korean keyboard, pressing Enter sometimes sends the message mid-word." The handler is a textbook `onKeyDown === "Enter"` send. Desktop Chrome, macOS, Windows — all reproducible. English users never see it.
 
 ## Symptom
