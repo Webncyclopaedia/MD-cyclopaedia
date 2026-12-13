@@ -12,11 +12,11 @@
 
 > A follow-up in the series on mobile WebKit surprises. The case: a dark portfolio landing page (Vite + React), round social buttons in the contacts block. On desktop and Android — perfect; on iPhone the Telegram and WhatsApp icons looked "eaten": collapsed, cropped, with broken geometry. Device — iPhone 11.
 
-## Symptom
+## 🐛 Symptom
 
 The social buttons are round 40×40px icon links. Two of the three contain inline SVG with custom paths (Telegram, WhatsApp); the third contains the MAX icon from the lucide-react library. On iPhone the first two rendered with a distorted box: squashed, clipped by the round container, or falling apart. The third one (lucide) was perfectly crisp. It reproduces in **every** iPhone browser — Safari, Firefox, Chrome (all of them are WebKit/WKWebView inside). On desktop the same code works flawlessly.
 
-## When it appears
+## ⚙️ When it appears
 
 The markup and styles that break iOS WebKit:
 
@@ -50,17 +50,17 @@ The trigger combination:
 2.  **SVG inside a flex container** (`display: flex; align-items: center`);
 3.  **iOS WebKit** — the Safari app and every WKWebView browser on iPhone.
 
-## The mechanics of the bug
+## 💡 The mechanics of the bug
 
 An SVG's percentage sizes are computed relative to its containing block. An SVG is a replaced element with its own intrinsic logic based on the viewBox, and when it sits inside a flex container (where a flex item's height is often derived from `auto`), WebKit resolves the SVG's final box differently from Blink and Gecko: the percentage height resolves incorrectly, and the icon gets a squashed or near-zero box that is then clipped by the round container. That is exactly what looks like the button's space "eating" the icon.
 
 Nobody has documented WebKit's exact internals here — but the pattern reproduces reliably and is widely reported by developers: **percentage sizes on the inline SVG itself inside flex are a lottery on mobile WebKit**.
 
-## The key clue that closed the diagnosis
+## 🔬 The key clue that closed the diagnosis
 
 Three buttons stood in one row. Two were broken, one wasn't. The only structural difference: the MAX icon is rendered by lucide-react and carries **fixed** `width="16" height="16"` attributes, while Telegram/WhatsApp rely on CSS percentages. The moment you pin the SVG sizes in pixels, both "broken" icons instantly straighten out. The cause was confirmed by comparison, not guessed.
 
-## The fix
+## 🩹 The fix
 
 Percentages out, explicit pixels in:
 
@@ -82,7 +82,7 @@ Percentages out, explicit pixels in:
 
 The same `45%` pattern lived in a second place on the page (the icons in the footer) — fixed there too before it surfaced. Classic: one questionable technique copied into several components means several future breakages.
 
-## How to hunt for such bugs without DevTools on the phone
+## 🔬 How to hunt for such bugs without DevTools on the phone
 
 - **Contrast method**: place a known-good element next to the broken one (an icon with fixed attributes). A two-line difference in the code = suspect found;
 - **Minimal repro**: extract the button with the percentage SVG into a separate snippet and compare rendering in desktop Safari (fine) and on iPhone (broken) — that filters out all the other layers;
@@ -90,7 +90,7 @@ The same `45%` pattern lived in a second place on the page (the icons in the foo
 
 ---
 
-## Takeaways (checklist)
+## ✅ Takeaways (checklist)
 
 1.  Inline SVG in UI elements — **explicit sizes only**: `width/height` attributes or CSS pixels. No percentages on the SVG itself.
 2.  Scaling an icon relative to the button is done either with a separate rule per button size (media query) or via `em` with `font-size` on the container — but not with percentages on an SVG inside flex.
