@@ -9,6 +9,8 @@
 | **Root cause** | JS has one number type (IEEE-754 double, 53-bit significand); `JSON.parse` silently rounds integers above 2^53 — at Snowflake scale 256 consecutive IDs collapse into one double |
 | **Fix in one line** | IDs are strings end to end (API schema → UI → keys); if the server sends numbers, use a lossless parser; assert `Number.isSafeInteger` at every boundary |
 
+> **TL;DR:** JavaScript has one number type — a 53-bit double — and `JSON.parse` silently rounds integers above `2^53`. At Snowflake scale the gap between representable doubles is 256, so 256 consecutive order IDs collapse into one number: different rows become the same key, and the console/DevTools preview agree with the bug because both re-serialize the rounded value. Cure: IDs cross the wire as strings and stay strings in state, keys, URLs and storage (brand the type so `Number(id)` must be deliberate); reserve real numbers for arithmetic and assert `Number.isSafeInteger` at the boundary.
+
 > A real-world case: an internal marketplace back office (Vite + React, a Node API, Postgres behind it). Support opens an order from the "recent orders" list and gets **a different order** — someone else's customer, someone else's amount. The database is fine. The API response on the wire is fine. The bug lives entirely inside the browser, in the half-millisecond it takes `JSON.parse` to read the response.
 
 ## 🐛 Symptom
