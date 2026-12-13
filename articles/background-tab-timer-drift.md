@@ -3,6 +3,13 @@
 
 # The poller that missed its minute: throttled timers in background tabs
 
+| 🪪 Bug passport | |
+| :--- | :--- |
+| **Symptom** | A `setInterval` poller fires minutes apart in hidden tabs, with drift and a burst of queued calls on return |
+| **Environment** | Any timer-based poll/heartbeat/countdown; Chrome/Firefox/Safari all throttle hidden tabs (intensive throttling ≈ 1/min) |
+| **Root cause** | Browsers budget timers per page for battery life — a timer is not a clock, and a hidden tab's schedule is approximate at best |
+| **Fix in one line** | Schedule from a wall-clock grid, compute elapsed time from timestamps, slow down on `visibilityState === "hidden"` and catch up server-side |
+
 > A real-world case: a React dashboard with a 30-second `setInterval` polling live prices. A customer leaves the tab open overnight; in the morning the chart shows a staircase of gaps — the poller fired every ~5 minutes, sometimes not for 20 minutes, while the tab sat in a background window. The server, meanwhile, logged a *burst* of requests exactly when the user came back.
 
 ## Symptom
