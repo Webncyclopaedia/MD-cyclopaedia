@@ -10,6 +10,8 @@
 | **Root cause** | Key is identity across renders — index keys are slot identity, so React reuses the same component instance for a different item while the uncontrolled state stays with the slot |
 | **Fix in one line** | Key by stable item identity minted at data-creation time (`crypto.randomUUID()` stored with the item), never during render |
 
+> **TL;DR:** React reconciles children by key, and the key is the item's identity across renders. With `key={index}`, identity is the *slot*, not the *item*: when items shift, React reuses the same component instance — the same DOM node, input value, focus — and mounts the next item's props into it. The bug lives in uncontrolled state; controlled data always looks fine. Cure: `key={task.id}` with an id minted at creation (`crypto.randomUUID()` stored with the item), never generated during render.
+
 > A real-world case: a Vite + React task board. Rows rendered with `key={index}`. Delete row 2 — and row 3's input fields inherit row 2's half-typed values; row 4's checkbox flips. The data is right, the inputs lie. It also reproduces with sorting: type into a row, sort the list, and the text follows the position, not the task.
 
 ## 🐛 Symptom
