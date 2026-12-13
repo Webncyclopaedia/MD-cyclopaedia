@@ -12,11 +12,11 @@
 
 > A real-world case: a Vite + React SPA. The user scrolls a long catalog to item #400, opens the product page, presses Back — and lands on the catalog **at the top**.
 
-## Symptom
+## 🐛 Symptom
 
 Scroll position on Back is wrong (top instead of remembered), or wrong in the other direction (a new page inherits the previous page's scroll). Sometimes both, depending on browser. The router's `scrollTo` calls fire at the wrong moment — before the new page has rendered its content, so the scroll lands and then the content grows and shifts.
 
-## When it appears
+## ⚙️ When it appears
 
 ```tsx
 useEffect(() => {
@@ -26,7 +26,7 @@ useEffect(() => {
 
 Plus the browser's own restoration: history entries remember scroll, and on Back the browser tries to restore it — racing the SPA's `scrollTo(0,0)` and the async content render.
 
-## The mechanics of the bug
+## 💡 The mechanics of the bug
 
 Three systems fight for the same scroll position:
 
@@ -36,7 +36,7 @@ Three systems fight for the same scroll position:
 
 The `popstate`/`pageshow`-shaped signals exist, but most routers' "scroll to top on navigation" runs for *all* navigations, Back included — that's the "fixed forward, broke back" shape.
 
-## How we found it
+## 🔬 How we found it
 
 ```js
 history.scrollRestoration;   // "auto" — browser may restore
@@ -46,7 +46,7 @@ window.addEventListener("popstate", () => console.log("popstate", scrollY));
 
 In the Performance/Network panels: on Back, note whether the scroll change happens before or after the data fetch resolves — the race is visible.
 
-## The fix
+## 🩹 The fix
 
 Separate the two cases and let the right system own each:
 
@@ -67,7 +67,7 @@ Save the position per history key on leave (`scrollMemory.set(key, scrollY)`); m
 
 ---
 
-## Takeaways (checklist)
+## ✅ Takeaways (checklist)
 
 1.  Three owners of scroll: the browser's per-entry restoration, the router's scrollTo, and async content growth — one must win per navigation type.
 2.  "Scroll to top on every navigation" breaks Back; "restore always" breaks forward. Branch on PUSH vs POP.
