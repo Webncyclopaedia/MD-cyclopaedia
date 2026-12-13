@@ -29,6 +29,27 @@ io.observe(sentinel);   // ← observed against the viewport by default
 
 …while the actual scrolling happens inside `<div class="panel">` with `overflow-y: auto`.
 
+The map of the mismatched root:
+
+```text
+sentinel at the bottom of .panel (overflow-y: auto)
+    │
+    ▼
+new IntersectionObserver(cb) → root = null → the VIEWPORT
+    │
+    ▼
+user scrolls the PANEL
+    │
+    ▼
+sentinel crosses the panel's bottom edge → no callback   ← the root didn't move
+    │
+    ▼
+callback fires only when the sentinel crosses the WINDOW's bottom
+    │
+    ▼
+feed runs out two screens early     ← the report
+```
+
 ## 💡 The mechanics of the bug
 
 > [!IMPORTANT]
