@@ -3,6 +3,13 @@
 
 # The cent that never came back: `Math.round` is not symmetric, and the ledger knows
 
+| 🪪 Bug passport | |
+| :--- | :--- |
+| **Symptom** | A reconciliation delta that only ever goes one way (ledger > provider) and grows with refund volume |
+| **Environment** | Any JS money path: `Math.round(amount * 100)` applied to signed amounts (charges + refunds) |
+| **Root cause** | `Math.round` breaks ties toward `+∞`: half-cent refunds round toward zero, so charge and refund of the same amount don't cancel — one cent stays in the ledger |
+| **Fix in one line** | Money as integer minor units end to end; if a float must be rounded, use an explicit symmetric mode (half away from zero) |
+
 > A real-world case: an internal payments back office (Vite + React on the front, a Node service and a Postgres ledger behind it). Merchants can issue full and partial refunds; the UI computes the refund amount and posts it. After two quarters the daily reconciliation report started showing a discrepancy against the PSP. Small — a few cents — but it only ever went **one way**: our ledger always claimed slightly more money than the provider did. And it grew.
 
 ## Symptom
