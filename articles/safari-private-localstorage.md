@@ -35,7 +35,8 @@ The console at page load already shows the failed write from the hydration read-
 
 Private browsing historically gave the page a **zero-quota ephemeral storage**: writes throw, reads see nothing. Safari never hidden this behind a feature flag — it's the documented failure mode. The error is a `DOMException` named `QuotaExceededError`, thrown synchronously.
 
-The damage is amplified by two habits: storage calls written inline in handlers (so the exception kills the rest of the handler), and `JSON.parse(localStorage.getItem(...) ?? "null")` patterns that read-before-write at mount, producing a stack trace in the console that everyone scrolls past because "it still works in Chrome".
+> [!IMPORTANT]
+> The damage is amplified by two habits: storage calls written inline in handlers (so the exception kills the rest of the handler), and `JSON.parse(localStorage.getItem(...) ?? "null")` patterns that read-before-write at mount, producing a console stack trace everyone scrolls past because "it still works in Chrome".
 
 ## 🔬 How we found it
 
@@ -45,7 +46,8 @@ catch (e) { console.log(e.name); } // QuotaExceededError in Safari private mode
 localStorage.getItem("__t");       // null
 ```
 
-Reproduce without a phone: Safari → File → New Private Window. The first interaction with the basket surfaces the throw; DevTools shows it in the Console as an uncaught exception in the handler.
+> [!TIP]
+> Reproduce without a phone: Safari → File → New Private Window. The first interaction with the basket surfaces the throw; DevTools shows it in the Console as an uncaught exception in the handler.
 
 ## 🩹 The fix
 
