@@ -12,7 +12,12 @@
 
 > **TL;DR:** `Array.prototype.sort()` without a comparator converts every element to a string and compares code units — `"10" < "2"`. A comparator that returns `NaN` (string minus string) is treated as `0`, so the array ends up arbitrarily permuted, silently. Cure: convert at the comparator boundary or store numbers as numbers; use `Intl.Collator({ numeric: true })` for "numbers inside strings"; never sort React state in place.
 
+<details>
+<summary>🧾 Case background (click to expand)</summary>
+
 > A real-world case: an internal React admin table. Sorting by an "invoice number" column produced: `1, 10, 100, 11, 12, 2, 20, 3…`. Everyone had "seen it before" — and it still shipped, because the column looked alphabetical on purpose and the bug only mattered once numbers exceeded 9.
+
+</details>
 
 ## 🐛 Symptom
 
