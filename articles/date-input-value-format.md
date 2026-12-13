@@ -36,6 +36,27 @@ Plus the empty-string case: a date field the user cleared reports `""`, not `nul
 
 And the value flows straight into `new Date(...)`: `"2026-03-01"` parses as **midnight UTC** (see the ISO-date article in this series), which is the second, timezone-shaped layer of the same lie.
 
+The map of the two-format gap:
+
+```text
+user picks March 1 in the native picker
+    │
+    ▼
+browser displays "01.03.2026"        ← locale format, not readable from the DOM
+    │
+    ▼
+input.value = "2026-03-01"           ← canonical ISO, every locale
+    │
+    ▼
+code written against the visible format
+    │
+    ├─ regex ^\d{2}\.\d{2}\.\d{4}$ → passes here, fails everywhere else
+    └─ new Date("2026-03-01") → midnight UTC → the day slides   ← layer 2
+    │
+    ▼
+user clears the field → value = ""   ← a third state nobody modeled
+```
+
 ## 🔬 How we found it
 
 ```js
