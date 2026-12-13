@@ -12,7 +12,12 @@
 
 > **TL;DR:** `z-index` is a local ordering key: it sorts elements only inside the nearest **stacking context**, and a dozen ordinary properties (`transform`, `filter`, `opacity < 1`, `will-change`, …) create one silently. A menu with `z-index: 9999` inside such an ancestor can never escape. Cure: remove the accidental context, render overlays into `document.body` via a portal, or use the top layer (`<dialog>.showModal()`, the `popover` attribute) which sits outside every stacking context.
 
+<details>
+<summary>🧾 Case background (click to expand)</summary>
+
 > A real-world case: Vite + React admin dashboard, desktop only. A "⋯" menu inside a project card opens a dropdown that must sit above the next card in the grid. The dropdown has `z-index: 9999`. It still renders **behind** the neighbouring card. Raising it to `99999` changes nothing. Deleting the dropdown and re-rendering it changes nothing. The CSS says 9999 — the browser says "no".
+
+</details>
 
 ## 🐛 Symptom
 
